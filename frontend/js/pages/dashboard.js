@@ -33,6 +33,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     loadDashboard();
 
+    // Re-paint sparklines when the theme changes.
+    document.addEventListener('themechange', function () { drawSparklines(); });
+
     // ------------------------------------------------------------------
     async function loadDashboard() {
         try {
@@ -118,11 +121,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function drawSparklines(vals) {
+        var light = window.AtelierTheme && window.AtelierTheme.get() === 'light';
         document.querySelectorAll('.dash-sparkline').forEach(function(canvas) {
             var seed = parseInt(canvas.parentElement.querySelector('.stat-value').textContent, 10) || 1;
             var pts = seededPoints(seed, 14);
             var color = canvas.dataset.color || '255,255,255';
             var fill = canvas.dataset.fill || 'rgba(255,255,255,0.08)';
+            if (light && color === '255,255,255') {
+                color = '20,20,15';
+                fill = 'rgba(20,20,15,0.08)';
+            }
 
             var w = canvas.width = canvas.offsetWidth * 2;
             var h = canvas.height = 44 * 2;

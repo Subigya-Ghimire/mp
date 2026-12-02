@@ -15,7 +15,7 @@ class ArtResourceListSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)
     class Meta:
         model = ArtResource
-        fields = ('id', 'title', 'description', 'category', 'category_name', 'difficulty_level', 'source_url', 'created_at')
+        fields = ('id', 'title', 'description', 'category', 'category_name', 'difficulty_level', 'tags', 'kb_id', 'source_url', 'created_at')
 
 class ArtResourceDetailSerializer(serializers.ModelSerializer):
     category = ResourceCategorySerializer(read_only=True)

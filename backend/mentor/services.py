@@ -10,9 +10,10 @@ try:
 except ImportError:
     SENTENCE_TRANSFORMER_AVAILABLE = False
 
-# Optional: google-generativeai
+# Optional: google-genai (current Google Gemini SDK)
 try:
-    import google.generativeai as genai
+    from google import genai
+    from google.genai import types as genai_types
     GENAI_AVAILABLE = True
 except ImportError:
     GENAI_AVAILABLE = False
@@ -21,9 +22,25 @@ from dotenv import load_dotenv
 
 load_dotenv()
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+# `-lite` models are the most reliable under load; set GEMINI_MODEL to a larger
+# model (e.g. gemini-3.8-flash) if you prefer quality over availability.
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')
+GEMINI_FALLBACK_MODELS = [
+    name.strip()
+    for name in os.getenv(
+        'GEMINI_FALLBACK_MODELS', 'gemini-3.1-flash-lite'
+    ).split(',')
+    if name.strip()
+]
+GEMINI_TIMEOUT_MS = int(os.getenv('GEMINI_TIMEOUT_MS', '30000'))
+
+# Minimum cosine similarity for a knowledge-base chunk to count as an answer.
+# Below this the RAG store is treated as having no relevant material and the
+# mentor answers from Gemini's general knowledge instead.
+RAG_MIN_SCORE = float(os.getenv('RAG_MIN_SCORE', '0.35'))
 
 _embedder = None
-_genai_model = None
+_genai_client = None
 
 def get_embedder():
     global _embedder
@@ -34,12 +51,53 @@ def get_embedder():
             _embedder = 'unavailable'
     return _embedder if _embedder != 'unavailable' else None
 
-def get_genai_model():
-    global _genai_model
-    if _genai_model is None and GEMINI_API_KEY and GENAI_AVAILABLE:
-        genai.configure(api_key=GEMINI_API_KEY)
-        _genai_model = genai.GenerativeModel('gemini-2.0-flash')
-    return _genai_model
+def get_genai_client():
+    """Return a configured Gemini client, or None when AI is unavailable."""
+    global _genai_client
+    if _genai_client is None and GEMINI_API_KEY and GENAI_AVAILABLE:
+        _genai_client = genai.Client(
+            api_key=GEMINI_API_KEY,
+            http_options=genai_types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+        )
+    return _genai_client
+
+def _should_try_next_model(exc):
+    """Auth/validation errors will not be fixed by another model."""
+    code = getattr(exc, 'code', None)
+    if isinstance(code, int):
+        return code not in (400, 401, 403)
+    text = str(exc).lower()
+    return not any(marker in text for marker in (
+        'api key not valid', 'api_key_invalid', 'unauthenticated',
+        'permission_denied', 'invalid_argument',
+    ))
+
+def generate_content(contents):
+    """Ask Gemini, retrying with fallback models on overload/retired models.
+
+    Returns the SDK response, or None when no Gemini client is configured.
+    Raises the last error if every candidate model fails.
+    """
+    client = get_genai_client()
+    if not client:
+        return None
+
+    candidates = []
+    for name in [GEMINI_MODEL] + GEMINI_FALLBACK_MODELS:
+        if name and name not in candidates:
+            candidates.append(name)
+
+    last_error = None
+    for name in candidates:
+        try:
+            return client.models.generate_content(model=name, contents=contents)
+        except Exception as exc:  # noqa: BLE001 - inspect and try the next model
+            last_error = exc
+            if not _should_try_next_model(exc):
+                break
+    if last_error:
+        raise last_error
+    return None
 
 def generate_embedding(text):
     """Generate embedding vector for text. Falls back to a simple hash-based vector."""
@@ -63,47 +121,119 @@ def _cosine_similarity(a, b):
     denom = math.sqrt(norm_a) * math.sqrt(norm_b)
     return dot / (denom + 1e-10) if denom else 0.0
 
-def search_knowledge_base(query, top_k=3):
-    """Search the knowledge base for chunks relevant to the query."""
+def search_knowledge_base(query, top_k=3, level=None, min_score=None):
+    """Search the knowledge base for chunks relevant to the query.
+
+    Only chunks at or above ``min_score`` (cosine similarity, default
+    ``RAG_MIN_SCORE``) are returned, so an empty list means the corpus has no
+    good answer and the caller should fall back to the general AI model.
+
+    ``level`` (beginner/intermediate/advanced) gives entries at that level a
+    small ranking bonus, but does not hide better matches from other levels.
+    """
     from knowledge_base.models import ResourceChunk
+    threshold = RAG_MIN_SCORE if min_score is None else min_score
     query_emb = generate_embedding(query)
-    chunks = ResourceChunk.objects.exclude(embedding__isnull=True)
+    chunks = ResourceChunk.objects.exclude(embedding__isnull=True).select_related(
+        'resource', 'resource__category'
+    )
     scored = []
     for chunk in chunks:
         emb = chunk.embedding
-        if emb:
-            sim = _cosine_similarity(query_emb, emb)
-            scored.append((sim, chunk))
+        if not emb or len(emb) != len(query_emb):
+            continue
+        sim = _cosine_similarity(query_emb, emb)
+        if sim < threshold:
+            continue
+        bonus = 0.0
+        if level in ('beginner', 'intermediate', 'advanced'):
+            if chunk.resource.difficulty_level == level:
+                bonus = 0.05
+            elif chunk.resource.difficulty_level == 'all':
+                bonus = 0.025
+        scored.append((sim + bonus, chunk))
     scored.sort(key=lambda x: -x[0])
     return [c for _, c in scored[:top_k]]
 
-def get_ai_response(user_query, retrieved_chunks=None):
-    """Get AI response using Gemini or fallback."""
-    model = get_genai_model()
-    if not model:
-        return fallback_response(user_query)
-    context = ""
+def get_ai_response(user_query, retrieved_chunks=None, skill_level=None):
+    """Answer with Gemini, using knowledge-base context when it has a match.
+
+    Retrieval only returns chunks above the relevance threshold, so an empty
+    ``retrieved_chunks`` means the corpus cannot answer the question. In that
+    case Gemini is asked to answer from general knowledge instead of the local
+    fallback text. Without a Gemini key the local fallback is used.
+
+    Replies are Markdown with a consistent teaching structure so the chat UI
+    can render them cleanly.
+    """
+    client = get_genai_client()
+    if not client:
+        return fallback_response(user_query, retrieved_chunks, skill_level)
+
     if retrieved_chunks:
-        context = "Relevant educational content:\n" + "\n\n".join([c.content[:500] for c in retrieved_chunks])
-    prompt = f"""You are AtelierAI, an AI art tutor. Help the user learn drawing fundamentals.
-Answer questions about art techniques, provide guidance, and explain concepts clearly.
+        context = (
+            "Reference material from the Atelier art library:\n"
+            + "\n\n".join(c.content[:900] for c in retrieved_chunks)
+        )
+        guidance = (
+            "Use the reference material above as your main source. You may add "
+            "brief general tips, but do not contradict it."
+        )
+    else:
+        context = ""
+        guidance = (
+            "The library has no entry that answers this question, so answer from "
+            "your general knowledge of art teaching. If the question is unrelated "
+            "to art or drawing, briefly redirect the learner to art topics."
+        )
+
+    if skill_level in ('beginner', 'intermediate', 'advanced'):
+        level_line = (
+            f"The learner is at {skill_level} level; match your vocabulary and "
+            "the difficulty of the practice suggestion to that level."
+        )
+    else:
+        level_line = "Assume the learner is a motivated beginner."
+
+    prompt = f"""You are AtelierAI, a warm, encouraging art tutor. You teach drawing
+fundamentals clearly and practically, and you never overwhelm the learner.
+
+{level_line}
 
 {context}
 
-User question: {user_query}
+{guidance}
 
-Provide a helpful, educational response focused on art learning."""
+Write the answer in Markdown using this structure:
+- Open with 1-2 sentences that answer the question directly. Do not start with a heading.
+- Use short "###" section headings only when the answer has distinct parts.
+- Use numbered lists for step-by-step processes and bullet lists for tips or examples.
+- Bold key terms with **double asterisks** and keep paragraphs to 1-3 sentences.
+- Aim for roughly 120-220 words unless the learner asks for depth.
+- Finish with one short, concrete practice suggestion on its own line, starting with "**Try this:**".
+- Use Markdown only: headings, bold, italics, lists and inline code. No tables, code blocks, images or HTML.
+- Never mention the library, retrieved context, or that you are an AI model.
+
+Learner's question: {user_query}
+"""
     try:
-        response = model.generate_content(prompt)
-        return response.text
-    except Exception as e:
-        return fallback_response(user_query)
+        response = generate_content(prompt)
+        text = (response.text or '').strip()
+        return text or fallback_response(user_query, retrieved_chunks, skill_level)
+    except Exception:
+        return fallback_response(user_query, retrieved_chunks, skill_level)
 
-def evaluate_sketch(image_path, exercise_title=""):
-    """Evaluate a drawing using Gemini Vision API or return sample feedback."""
-    model = get_genai_model()
-    if not model:
-        return sample_evaluation()
+def evaluate_sketch(image_path, exercise_title="", skill_level='intermediate'):
+    """Evaluate a drawing using the selected learner level or sample feedback."""
+    skill_level = skill_level if skill_level in ('beginner', 'intermediate', 'advanced') else 'intermediate'
+    level_guidance = {
+        'beginner': 'Focus mainly on simple shapes, basic proportions, clear construction, and one light source. Be encouraging and give one or two achievable corrections.',
+        'intermediate': 'Check construction, proportion, contour accuracy, perspective, and value grouping. Give specific next steps.',
+        'advanced': 'Assess nuanced proportion, structure, perspective, edge hierarchy, anatomy where relevant, and controlled tonal transitions. Give precise, technically useful corrections.',
+    }[skill_level]
+    client = get_genai_client()
+    if not client:
+        return sample_evaluation(skill_level)
 
     try:
         import PIL.Image
@@ -116,9 +246,10 @@ Analyze the drawing and provide feedback in JSON format:
   "strengths": ["strength1", "strength2", ...],
   "improvements": ["improvement1", "improvement2", ...]
 }}
-Be constructive and encouraging. Focus on: proportions, perspective, shading, line quality, composition."""
-        response = model.generate_content([prompt, img])
-        text = response.text.strip()
+Be constructive and encouraging. Focus on: proportions, perspective, shading, line quality, composition.
+Learner level: {skill_level}. {level_guidance}"""
+        response = generate_content([prompt, img])
+        text = (response.text or '').strip()
         # Clean markdown code fences if present
         if text.startswith('```'):
             text = text.split('\n', 1)[1] if '\n' in text else text
@@ -126,46 +257,139 @@ Be constructive and encouraging. Focus on: proportions, perspective, shading, li
         result = json.loads(text.strip())
         return result
     except Exception:
-        return sample_evaluation()
+        return sample_evaluation(skill_level)
 
-def sample_evaluation():
-    """Return a sample evaluation for when AI is not available."""
-    import random
-    score = random.randint(60, 85)
+def sample_evaluation(skill_level='intermediate'):
+    """Do not fabricate an image score when no vision model/reference is available."""
+    skill_level = skill_level if skill_level in ('beginner', 'intermediate', 'advanced') else 'intermediate'
+    next_step = {
+        'beginner': 'Start with circles, boxes, and ovals; check the large proportions before adding details.',
+        'intermediate': 'Check the construction lines, contour placement, and value grouping against a reference.',
+        'advanced': 'Review landmark spacing, edge hierarchy, and tonal transitions against a reference.',
+    }[skill_level]
     return {
-        "overall_score": score,
-        "evaluation_result": "Your drawing shows good effort! The basic structure is in place. Keep practicing to improve proportions and add more refined shading. Remember to identify your light source early and maintain consistent shadow placement throughout.",
-        "strengths": [
-            "Good overall composition and layout",
-            "Clear effort in following the basic structure",
-            "Proper use of basic shapes as foundation"
-        ],
-        "improvements": [
-            "Work on consistent light source and shadow placement",
-            "Practice smoother line quality — use ghosting technique",
-            "Add more contrast between light and dark areas",
-            "Refine proportions by measuring relationships between parts"
-        ]
+        "overall_score": 0,
+        "evaluation_result": (
+            f"Offline {skill_level} evaluation cannot reliably score a drawing on its own. "
+            "Upload a reference image to get the local OpenCV comparison score, marked differences, "
+            "and level-adjusted recommendations."
+        ),
+        "strengths": [],
+        "improvements": [next_step],
     }
 
-def fallback_response(query):
-    """Provide responses when Gemini API is unavailable."""
-    query = query.lower()
+def fallback_response(query, retrieved_chunks=None, skill_level=None):
+    """Local answer used when Gemini is unavailable.
+
+    Uses retrieved knowledge-base chunks when the library had a match, then a
+    keyword answer, then a general tip. All replies are Markdown so the chat UI
+    renders them consistently with Gemini's answers.
+    """
+    grounded = _grounded_response(retrieved_chunks)
+    if grounded:
+        return grounded
+
+    query_l = query.lower()
     responses = {
-        "perspective": "Perspective drawing creates the illusion of depth on a flat surface. Start with 1-point perspective: draw a horizon line, place a vanishing point on it, and draw all depth lines converging toward that point. Practice with simple boxes first before moving to 2-point and 3-point perspective. Remember: objects closer to the horizon appear smaller!",
-        "shading": "Shading gives objects volume and realism. The key is identifying your light source first. Practice these techniques: 1) Hatching — parallel lines close together for darker values 2) Cross-hatching — overlapping lines at angles 3) Blending — smooth transitions using tissue or blending stumps 4) Stippling — dots placed closely for darker areas. Always use a range from light to dark!",
-        "anatomy": "Figure drawing starts with understanding basic proportions. The average adult is about 7.5 heads tall. Use the 'line of action' to capture movement and flow. Build the figure using simple shapes: cylinders for limbs, spheres for joints, an egg shape for the ribcage, and a wedge for the pelvis. Gesture drawing daily will improve your figure work dramatically!",
-        "line": "Line control is the most fundamental drawing skill. Practice these exercises daily: 1) Ghosting — hover your pen over the paper before drawing to build muscle memory 2) Draw from your shoulder, not your wrist 3) Superimposed lines — draw the same line multiple times 4) Straight lines of various lengths 5) Ellipses of various sizes. Consistency comes from deliberate practice!",
+        "perspective": (
+            "Perspective is how you create the illusion of depth on a flat page. "
+            "Start simple and build up.\n\n"
+            "### One-point perspective\n"
+            "1. Draw a horizon line across the page.\n"
+            "2. Place a vanishing point on it.\n"
+            "3. Draw depth lines from your shapes toward that point.\n"
+            "4. Keep verticals vertical and horizontals horizontal.\n\n"
+            "### Practice order\n"
+            "- Boxes first, then rooms and streets.\n"
+            "- Move to two-point once boxes feel easy.\n"
+            "- Objects nearer the horizon appear smaller.\n\n"
+            "**Try this:** Draw five boxes at different distances along one street, all connected to the same vanishing point."
+        ),
+        "shading": (
+            "Shading gives flat shapes volume. Choose one light source and stay "
+            "consistent with it.\n\n"
+            "### Core techniques\n"
+            "- **Hatching:** parallel lines, closer together for darker values.\n"
+            "- **Cross-hatching:** overlapping sets of lines at an angle.\n"
+            "- **Blending:** smooth transitions with a tissue or blending stump.\n"
+            "- **Stippling:** dots, denser where the shadow is deepest.\n\n"
+            "### Order of work\n"
+            "1. Mark the highlight and leave it as bare paper.\n"
+            "2. Shade the mid-tones first.\n"
+            "3. Build the core shadow on the side away from the light.\n"
+            "4. Add reflected light and a soft cast shadow.\n\n"
+            "**Try this:** Shade a sphere with only three values — light, mid-tone and core shadow — before blending anything."
+        ),
+        "anatomy": (
+            "Figure drawing starts with proportion and gesture, not detail.\n\n"
+            "### Proportions\n"
+            "- An average adult is about **7.5 heads** tall.\n"
+            "- Use the **line of action** to capture the pose before adding mass.\n\n"
+            "### Build the body\n"
+            "1. Draw the line of action and the ribcage and pelvis as simple forms.\n"
+            "2. Add limbs as cylinders with spheres for the joints.\n"
+            "3. Check the head-to-body ratio before refining contours.\n"
+            "4. Add anatomy and clothing details last.\n\n"
+            "**Try this:** Make three two-minute gesture drawings from life or photos, focusing only on the line of action."
+        ),
+        "line": (
+            "Line control is the most fundamental drawing skill, and it improves "
+            "quickly with short daily drills.\n\n"
+            "### Warm-up drills\n"
+            "1. **Ghosting:** hover the pencil along the line before committing.\n"
+            "2. Draw from the shoulder, not the wrist.\n"
+            "3. Draw straight lines of different lengths in one motion.\n"
+            "4. Fill a page with ellipses of different sizes.\n"
+            "5. Overdraw the same line to build muscle memory.\n\n"
+            "**Try this:** Spend five minutes on ghosted straight lines and ellipses before your next drawing."
+        ),
     }
-    for key, resp in responses.items():
-        if key in query:
-            return resp
-    return f"That's a great question about '{query}'! As a general tip: break down complex subjects into basic shapes (boxes, spheres, cylinders), establish your light source for shading, and practice regularly with warm-up exercises. Every master artist started with the fundamentals!"
+    for key, response in responses.items():
+        if key in query_l:
+            return response
+
+    return (
+        "Great question. Here is a reliable way to approach any new subject.\n\n"
+        "### Build from simple forms\n"
+        "1. Break the subject into boxes, spheres and cylinders.\n"
+        "2. Check proportions before adding any detail.\n"
+        "3. Choose one light source and shade the big forms first.\n"
+        "4. Refine edges and add details last.\n\n"
+        "**Try this:** Spend five minutes drawing the subject as three simple shapes before starting the final drawing."
+    )
+
+
+def _grounded_response(retrieved_chunks, max_chunks=2, max_chars=900):
+    """Compose a Markdown answer from the top retrieved library chunks."""
+    if not retrieved_chunks:
+        return None
+
+    parts = []
+    for index, chunk in enumerate(retrieved_chunks[:max_chunks]):
+        text = (getattr(chunk, 'content', '') or '').strip()
+        if not text:
+            continue
+        if len(text) > max_chars:
+            text = text[:max_chars].rsplit(' ', 1)[0].rstrip() + '…'
+        title = getattr(getattr(chunk, 'resource', None), 'title', '') or 'Atelier art library'
+        if index == 0:
+            parts.append(f"### {title}\n\n{text}")
+        else:
+            parts.append(f"**Related:** {title}\n\n{text}")
+
+    if not parts:
+        return None
+
+    return (
+        "\n\n".join(parts)
+        + "\n\n**Try this:** Pick one idea above and spend ten minutes on a small "
+          "practice drawing, then ask a follow-up for a step-by-step breakdown."
+    )
 
 def analyze_reference_image(image_path, skill_level="beginner"):
     """Analyze a reference image and return structured construction data."""
-    model = get_genai_model()
-    if not model:
+    client = get_genai_client()
+    if not client:
         return {
             "subject": "Reference subject",
             "components": ["main silhouette", "major proportions", "small details"],
@@ -189,8 +413,8 @@ Return ONLY valid JSON with this exact structure:
   "confidence": "high|medium|low"
 }}
 Do not use markdown code fences."""
-        response = model.generate_content([prompt, img])
-        text = response.text.strip()
+        response = generate_content([prompt, img])
+        text = (response.text or '').strip()
         if text.startswith('```'):
             text = text.split('\n', 1)[1].rsplit('```', 1)[0]
         result = json.loads(text.strip())
@@ -215,9 +439,9 @@ Do not use markdown code fences."""
 def generate_drawing_tutorial(image_path, skill_level="beginner"):
     """Generate a structured, sequential drawing tutorial as JSON."""
     analysis = analyze_reference_image(image_path, skill_level)
-    model = get_genai_model()
+    client = get_genai_client()
 
-    if not model:
+    if not client:
         steps = [
             {"step": 1, "title": "Observe and set proportions", "instruction": "Lightly mark the overall width and height, then place the main silhouette.", "shapes": ["bounding box", "center line"]},
             {"step": 2, "title": "Build with simple shapes", "instruction": "Replace the main components with circles, ellipses, cylinders, boxes, or triangles.", "shapes": analysis.get("basic_shapes", ["circle", "rectangle"])},
@@ -242,8 +466,8 @@ Return ONLY valid JSON:
   ]
 }}
 Generate 4-8 appropriate steps. Be explicit and sequential. Do not use markdown."""
-        response = model.generate_content([prompt, img])
-        text = response.text.strip()
+        response = generate_content([prompt, img])
+        text = (response.text or '').strip()
         if text.startswith('```'):
             text = text.split('\n', 1)[1].rsplit('```', 1)[0]
         result = json.loads(text.strip())

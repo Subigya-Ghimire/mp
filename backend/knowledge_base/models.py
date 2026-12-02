@@ -13,13 +13,22 @@ class ResourceCategory(models.Model):
         return self.name
 
 class ArtResource(models.Model):
-    DIFFICULTY_CHOICES = [('beginner','Beginner'), ('intermediate','Intermediate'), ('advanced','Advanced')]
+    DIFFICULTY_CHOICES = [
+        ('beginner','Beginner'),
+        ('intermediate','Intermediate'),
+        ('advanced','Advanced'),
+        ('all','All Levels'),
+    ]
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     content = models.TextField()
     category = models.ForeignKey(ResourceCategory, on_delete=models.SET_NULL, null=True, related_name='resources')
     difficulty_level = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default='beginner')
     source_url = models.URLField(blank=True)
+    # RAG corpus metadata (populated by `manage.py ingest_kb`)
+    kb_id = models.CharField(max_length=32, unique=True, null=True, blank=True)
+    tags = models.CharField(max_length=300, blank=True)
+    source = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

@@ -87,23 +87,55 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    function renderSources(chunks) {
+        if (!chunks || !chunks.length) return '';
+        var seen = {};
+        var items = [];
+        chunks.forEach(function(c) {
+            var label = c.kb_id ? (c.kb_id + ' · ' + (c.title || '')) : (c.title || '');
+            if (!label || seen[label]) return;
+            seen[label] = true;
+            items.push('<span class="chat-source">' + UI.escapeHtml(label) + '</span>');
+        });
+        if (!items.length) return '';
+        return '<div class="chat-sources">' +
+            '<span class="chat-sources-label">Sources</span>' +
+            items.join('') +
+            '</div>';
+    }
+
+    // Mentor replies are Markdown; user messages stay literal text.
+    function renderContent(text, role) {
+        if (role === 'user') return UI.escapeHtml(text);
+        if (window.AtelierMarkdown) return window.AtelierMarkdown.render(text);
+        return UI.escapeHtml(text);
+    }
+
+    function avatarMarkup(role) {
+        return role === 'user'
+            ? '<i class="fas fa-user"></i>'
+            : '<i class="fas fa-robot"></i>';
+    }
+
     function renderMessages(messages) {
         if (!messagesContainer) return;
         if (!messages || messages.length === 0) {
             messagesContainer.innerHTML =
                 '<div class="chat-message assistant">' +
-                '<div class="chat-avatar assistant">AI</div>' +
-                '<div class="chat-bubble">Hi! I\'m your AI Art Mentor. Ask me anything about drawing!</div>' +
+                '<div class="chat-avatar assistant">' + avatarMarkup('assistant') + '</div>' +
+                '<div class="chat-bubble"><p>Hi! I\'m your AI Art Mentor. Ask me anything about drawing, ' +
+                'art techniques, or get feedback on your work. How can I help you today?</p></div>' +
                 '</div>';
             return;
         }
 
         messagesContainer.innerHTML = messages.map(function(msg) {
             var role = msg.role || 'assistant';
-            var avatar = role === 'user' ? 'U' : 'AI';
             return '<div class="chat-message ' + role + '">' +
-                '<div class="chat-avatar ' + role + '">' + avatar + '</div>' +
-                '<div class="chat-bubble">' + UI.escapeHtml(msg.content) + '</div>' +
+                '<div class="chat-avatar ' + role + '">' + avatarMarkup(role) + '</div>' +
+                '<div class="chat-bubble">' + renderContent(msg.content, role) +
+                (role === 'assistant' ? renderSources(msg.retrieved_chunks) : '') +
+                '</div>' +
                 '</div>';
         }).join('');
 
@@ -127,12 +159,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (messagesContainer) {
             messagesContainer.insertAdjacentHTML('beforeend',
                 '<div class="chat-message user">' +
-                '<div class="chat-avatar user">U</div>' +
+                '<div class="chat-avatar user">' + avatarMarkup('user') + '</div>' +
                 '<div class="chat-bubble">' + UI.escapeHtml(text) + '</div>' +
                 '</div>');
             messagesContainer.insertAdjacentHTML('beforeend',
-                '<div class="chat-message assistant" id="typingIndicator">' +
-                '<div class="chat-avatar assistant">AI</div>' +
+                '<div class="chat-message assistant" id="typingIndicator" aria-live="polite">' +
+                '<div class="chat-avatar assistant">' + avatarMarkup('assistant') + '</div>' +
                 '<div class="chat-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>' +
                 '</div>');
             scrollToBottom();
@@ -146,8 +178,10 @@ document.addEventListener('DOMContentLoaded', function() {
             if (messagesContainer && result && result.assistant_message) {
                 messagesContainer.insertAdjacentHTML('beforeend',
                     '<div class="chat-message assistant">' +
-                    '<div class="chat-avatar assistant">AI</div>' +
-                    '<div class="chat-bubble">' + UI.escapeHtml(result.assistant_message.content) + '</div>' +
+                    '<div class="chat-avatar assistant">' + avatarMarkup('assistant') + '</div>' +
+                    '<div class="chat-bubble">' + renderContent(result.assistant_message.content, 'assistant') +
+                    renderSources(result.assistant_message.retrieved_chunks) +
+                    '</div>' +
                     '</div>');
                 scrollToBottom();
                 sessionsData = await API.getSessions() || [];

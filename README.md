@@ -10,11 +10,20 @@ National College of Engineering**.
 
 ## ✨ Features
 
-- **AI Art Mentor (RAG)** — context-aware drawing answers grounded in curated material
-  (Gemini API, with graceful fallback when no key is set).
+- **AI Art Mentor (RAG)** — answers grounded in a curated art knowledge base, with
+  automatic Gemini general-knowledge fallback when the corpus has no match
+  (and graceful local fallback when no API key is set).
 - **Personalized Roadmaps** — skill-based progression through drawing fundamentals.
 - **Interactive Drawing Lab** — step-by-step canvas animation + free-draw tools.
-- **AI Sketch Evaluation** — Gemini Vision scores proportions, perspective, shading, and line quality.
+- **Sketch Comparison & Evaluation** — free local OpenCV comparison against a
+  reference image. It reports a fixed visual-match score plus a separate
+  beginner/intermediate/advanced mastery score against published component
+  targets; hand-drawing tolerance stays fixed across levels. It checks silhouette,
+  contour, interior details, proportions, page placement, tone, and stroke density;
+  rectifies visible paper, suppresses repeated notebook rules, and only marks
+  stable differences. Page-placement criteria are excluded when photo frames are
+  not comparable. This is reference similarity, not artistic ability. No paid AI
+  call is used for comparisons.
 - **Progress & Analytics** — charts, activity timeline, streaks, and achievement badges.
 
 ## 🛠 Tech Stack
@@ -26,6 +35,7 @@ National College of Engineering**.
 | Frontend | HTML5 · CSS3 (modular) · Vanilla JS (ES6+) |
 | Charts / Icons | Chart.js · Font Awesome 6 |
 | AI | Google Gemini API |
+| Image analysis | OpenCV (local, free) · Pillow |
 | Database | SQLite (dev) · PostgreSQL-ready |
 
 > Note: the mid-term report proposed React + FastAPI; the implemented stack is
@@ -38,11 +48,14 @@ major-lajor-/
 ├── backend/                     # Django REST API
 │   ├── atelierai/               # settings & root URLs
 │   ├── accounts/                # register / login / profile
-│   ├── knowledge_base/          # art resource management
+│   ├── knowledge_base/          # art resource management + RAG corpus
+│   │   ├── data/                # atelierai_kb_*.md knowledge base
+│   │   └── management/commands/ # ingest_kb.py
 │   ├── learning/                # modules, lessons, exercises, animations
 │   │   └── management/commands/ # seed_data.py
 │   ├── mentor/                  # AI mentor chat + sketch evaluation
-│   │   └── services.py          # RAG pipeline + Gemini integration
+│   │   ├── services.py          # RAG pipeline + Gemini integration
+│   │   └── vision.py            # OpenCV sketch-vs-reference comparison
 │   ├── progress/                # stats, activity, achievements
 │   ├── tutorials/               # generated & saved tutorials
 │   ├── media/                   # user-uploaded files
@@ -93,7 +106,15 @@ Then edit `.env`:
 SECRET_KEY=change-me-to-a-long-random-string
 DEBUG=True
 GEMINI_API_KEY=your-google-ai-studio-key   # optional; fallback works without it
+GEMINI_MODEL=gemini-3.5-flash-lite         # optional; Gemini model to use
+RAG_MIN_SCORE=0.35                         # optional; lower = use corpus more
 ```
+
+If the primary Gemini model is overloaded or retired, the backend retries the
+models in `GEMINI_FALLBACK_MODELS` (comma-separated) before giving up. When the
+knowledge base has no chunk above `RAG_MIN_SCORE`, the mentor asks Gemini to
+answer from general knowledge instead of forcing an unrelated citation. Without
+a Gemini key it uses the local corpus answer / canned tip.
 
 > `.env` is loaded from the **repo root** (and optionally `backend/.env`).
 
@@ -103,7 +124,13 @@ GEMINI_API_KEY=your-google-ai-studio-key   # optional; fallback works without it
 cd backend
 python manage.py migrate
 python manage.py seed_data        # sample modules, lessons, exercises
+python manage.py ingest_kb        # embed the art knowledge base for the AI mentor
 ```
+
+`ingest_kb` reads `backend/knowledge_base/data/atelierai_kb_*.md`, creates one
+`ArtResource` + embedded `ResourceChunk` per entry, and is safe to re-run
+(use `--rebuild` to replace previously ingested entries, `--no-embed` to skip
+embedding generation).
 
 ### 4. Run
 
@@ -136,7 +163,7 @@ Open <http://localhost:5500/pages/login.html> (or `/index.html` for the landing 
 | `/api/learning/roadmap/` | GET | User roadmap |
 | `/api/mentor/sessions/` | GET/POST | Chat sessions |
 | `/api/mentor/sessions/:id/chat/` | POST | Message the AI mentor |
-| `/api/mentor/evaluate-sketch/` | POST | Upload drawing for evaluation |
+| `/api/mentor/evaluate-sketch/` | POST | Upload `image` (+ optional `reference`) for local OpenCV comparison and marked feedback |
 | `/api/tutorials/generate/` | POST | Generate a drawing tutorial |
 | `/api/progress/dashboard/` | GET | Aggregated dashboard |
 

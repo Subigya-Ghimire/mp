@@ -11,9 +11,7 @@ backend/__pycache__/
 backend/*/__pycache__/
 backend/*/migrations/*.pyc
 backend/staticfiles/
-backend/media/submissions/
-backend/media/evaluations/
-backend/media/avatars/
+backend/media/
 
 # ── Environment ──────────────────────────────
 .env

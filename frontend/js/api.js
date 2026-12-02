@@ -99,6 +99,9 @@ const API = (() => {
   }
 
   return {
+    BASE_URL,
+    MEDIA_URL: BASE_URL.replace(/\/api$/, '') + '/media/',
+
     // Auth
     login: (username, password) =>
       request('POST', '/auth/login/', { username, password }),

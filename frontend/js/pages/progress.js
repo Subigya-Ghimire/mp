@@ -11,9 +11,43 @@ document.addEventListener('DOMContentLoaded', function() {
     var achievementsContainer = document.getElementById('badgeGrid');
     var activityTimeline = document.getElementById('progressActivityList');
 
+    var lessonsChart = null;
+    var skillsChart = null;
+    var lessonHistoryCache = null;
+    var skillScoresCache = null;
+
     if (loadingEl) loadingEl.style.display = 'block';
 
     loadProgressData();
+
+    // Re-paint the charts when the light/dark theme changes.
+    document.addEventListener('themechange', function () {
+        if (lessonHistoryCache) renderLessonsChart(lessonHistoryCache);
+        if (skillScoresCache) renderSkillsChart(skillScoresCache);
+    });
+
+    function chartTheme() {
+        var light = window.AtelierTheme && window.AtelierTheme.get() === 'light';
+        return light ? {
+            gradientTop: '#14140F',
+            gradientBottom: 'rgba(20, 20, 15, 0.18)',
+            border: 'rgba(20, 20, 15, 0.45)',
+            tick: 'rgba(20, 20, 15, 0.55)',
+            grid: 'rgba(20, 20, 15, 0.08)',
+            colors: ['#14140F', '#4A4A3E', '#2C63B8', '#B4697F', '#8B877C'],
+            doughnutBorder: '#FFFFFF',
+            legend: 'rgba(20, 20, 15, 0.65)'
+        } : {
+            gradientTop: '#FFFFFF',
+            gradientBottom: 'rgba(255, 255, 255, 0.18)',
+            border: 'rgba(255, 255, 255, 0.55)',
+            tick: 'rgba(255, 255, 255, 0.45)',
+            grid: 'rgba(255, 255, 255, 0.06)',
+            colors: ['#FFFFFF', '#C9D4E8', '#8BB8FF', '#E0B4C8', '#A0A0A0'],
+            doughnutBorder: '#0E0E17',
+            legend: 'rgba(255, 255, 255, 0.6)'
+        };
+    }
 
     async function loadProgressData() {
         try {
@@ -46,16 +80,20 @@ document.addEventListener('DOMContentLoaded', function() {
         var canvas = document.getElementById('lessonsChart');
         if (!canvas || typeof Chart === 'undefined') return;
 
+        lessonHistoryCache = lessonHistory;
+        if (lessonsChart) { lessonsChart.destroy(); lessonsChart = null; }
+
+        var theme = chartTheme();
         var ctx = canvas.getContext('2d');
 
         var labels = lessonHistory.labels || ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
         var data = lessonHistory.data || [2, 3, 5, 4];
 
         var gradient = ctx.createLinearGradient(0, 0, 0, 200);
-        gradient.addColorStop(0, '#FFFFFF');
-        gradient.addColorStop(1, 'rgba(255, 255, 255, 0.18)');
+        gradient.addColorStop(0, theme.gradientTop);
+        gradient.addColorStop(1, theme.gradientBottom);
 
-        new Chart(ctx, {
+        lessonsChart = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: labels,
@@ -63,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     label: 'Lessons Completed',
                     data: data,
                     backgroundColor: gradient,
-                    borderColor: 'rgba(255, 255, 255, 0.55)',
+                    borderColor: theme.border,
                     borderWidth: 1,
                     borderRadius: 4,
                     barPercentage: 0.6
@@ -77,13 +115,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 scales: {
                     x: {
-                        ticks: { color: 'rgba(255, 255, 255, 0.45)' },
-                        grid: { color: 'rgba(255, 255, 255, 0.06)' }
+                        ticks: { color: theme.tick },
+                        grid: { color: theme.grid }
                     },
                     y: {
                         beginAtZero: true,
-                        ticks: { stepSize: 1, color: 'rgba(255, 255, 255, 0.45)' },
-                        grid: { color: 'rgba(255, 255, 255, 0.06)' }
+                        ticks: { stepSize: 1, color: theme.tick },
+                        grid: { color: theme.grid }
                     }
                 }
             }
@@ -94,10 +132,13 @@ document.addEventListener('DOMContentLoaded', function() {
         var canvas = document.getElementById('skillsChart');
         if (!canvas || typeof Chart === 'undefined') return;
 
+        skillScoresCache = skillScores;
+        if (skillsChart) { skillsChart.destroy(); skillsChart = null; }
+
+        var theme = chartTheme();
         var ctx = canvas.getContext('2d');
 
         var defaultLabels = ['Perspective', 'Shading', 'Anatomy', 'Line Control', 'Composition'];
-        var defaultColors = ['#FFFFFF', '#C9D4E8', '#8BB8FF', '#E0B4C8', '#A0A0A0'];
 
         var labels = defaultLabels;
         var data = defaultLabels.map(function(skill) {
@@ -106,15 +147,15 @@ document.addEventListener('DOMContentLoaded', function() {
                    Math.floor(Math.random() * 40) + 30;
         });
 
-        new Chart(ctx, {
+        skillsChart = new Chart(ctx, {
             type: 'doughnut',
             data: {
                 labels: labels,
                 datasets: [{
                     data: data,
-                    backgroundColor: defaultColors,
+                    backgroundColor: theme.colors,
                     borderWidth: 2,
-                    borderColor: '#0E0E17'
+                    borderColor: theme.doughnutBorder
                 }]
             },
             options: {
@@ -124,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            color: 'rgba(255, 255, 255, 0.6)',
+                            color: theme.legend,
                             padding: 12
                         }
                     }

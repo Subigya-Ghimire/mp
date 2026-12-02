@@ -36,10 +36,25 @@ document.addEventListener('DOMContentLoaded', function() {
     var evaluationResults = document.getElementById('evaluationResults');
     var scoreCircle = document.getElementById('scoreCircle');
     var scoreValue = document.getElementById('scoreValue');
+    var scoreMeter = document.getElementById('scoreMeter');
     var strengthsList = document.getElementById('strengthsList');
     var improvementsList = document.getElementById('improvementsList');
     var detailedFeedback = document.getElementById('detailedFeedback');
     var evaluationLoading = document.getElementById('evaluationLoading');
+    var evaluationEngine = document.getElementById('evaluationEngine');
+    var evaluationLevel = document.getElementById('evaluationLevel');
+    var scoreMethodNote = document.getElementById('scoreMethodNote');
+    var referenceMatchScore = document.getElementById('referenceMatchScore');
+    var comparisonCaptureNotes = document.getElementById('comparisonCaptureNotes');
+    var evalReferenceBtn = document.getElementById('evalReferenceBtn');
+    var evalReferenceInput = document.getElementById('evalReferenceInput');
+    var evalReferenceName = document.getElementById('evalReferenceName');
+    var evalReferenceThumb = document.getElementById('evalReferenceThumb');
+    var comparisonResult = document.getElementById('comparisonResult');
+    var comparisonImage = document.getElementById('comparisonImage');
+    var comparisonMarks = document.getElementById('comparisonMarks');
+    var metricBreakdown = document.getElementById('metricBreakdown');
+    var metricBars = document.getElementById('metricBars');
 
     // Reference tab elements
     var referenceUploadArea = document.getElementById('referenceUploadArea');
@@ -60,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var capturedImageBlob = null;
     var uploadedImageBlob = null;
     var referenceImageFile = null;
+    var evaluationReferenceFile = null;
 
     // --- Tab Switching ---
     tabs.forEach(function(tab) {
@@ -289,6 +305,42 @@ document.addEventListener('DOMContentLoaded', function() {
 
     evaluateBtn?.addEventListener('click', evaluateSketch);
 
+    // --- Reference image for the OpenCV comparison ---
+    evalReferenceBtn?.addEventListener('click', function() { evalReferenceInput?.click(); });
+    evalReferenceInput?.addEventListener('change', function(e) {
+        handleEvaluationReference(e.target.files[0]);
+    });
+
+    function showReferenceSelection(file, isExplicit) {
+        if (!file) return;
+        evaluationReferenceFile = isExplicit ? file : null;
+        if (evalReferenceName) {
+            evalReferenceName.textContent = file.name + ' · ' +
+                Math.round(file.size / 1024) + ' KB';
+        }
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+            if (evalReferenceThumb) {
+                evalReferenceThumb.src = ev.target.result;
+                evalReferenceThumb.style.display = 'block';
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handleEvaluationReference(file) {
+        if (!file) return;
+        if (!/^image\/(jpeg|png|webp|bmp)$/i.test(file.type)) {
+            UI.showToast('Use a JPG, PNG, WebP or BMP image.', 'error');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            UI.showToast('Reference image must be smaller than 10 MB.', 'error');
+            return;
+        }
+        showReferenceSelection(file, true);
+    }
+
     async function evaluateSketch() {
         var imageBlob = capturedImageBlob || uploadedImageBlob;
         if (!imageBlob) {
@@ -299,33 +351,172 @@ document.addEventListener('DOMContentLoaded', function() {
         if (evaluationLoading) evaluationLoading.style.display = 'block';
         if (evaluationResults) evaluationResults.style.display = 'none';
         evaluateBtn.disabled = true;
-        evaluateBtn.textContent = 'Evaluating...';
+        evaluateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analysing...';
 
         try {
             var formData = new FormData();
             var ext = imageBlob.type === 'image/png' ? 'png' : 'jpg';
             formData.append('image', imageBlob, 'sketch.' + ext);
             formData.append('exercise', currentDemoId || 'General Sketch');
+            formData.append('skill_level', tutorialSkillLevel?.value || 'intermediate');
+
+            var referenceBlob = evaluationReferenceFile || referenceImageFile;
+            if (referenceBlob) {
+                formData.append('reference', referenceBlob, 'reference.png');
+            }
 
             var result = await API.evaluateSketch(formData);
 
             if (evaluationLoading) evaluationLoading.style.display = 'none';
             if (evaluationResults) evaluationResults.style.display = 'block';
 
-            var score = result.score || 0;
-            displayScore(score);
+            var hasReference = !!result.reference_image;
+            var noReliableOfflineScore = result.engine === 'Sample' && !hasReference;
+            if (scoreMeter) scoreMeter.style.display = noReliableOfflineScore ? 'none' : 'block';
+            if (!noReliableOfflineScore) displayScore(result.mastery_score ?? result.score ?? result.overall_score ?? 0);
+            if (referenceMatchScore) {
+                referenceMatchScore.textContent = result.reference_match_score === null || result.reference_match_score === undefined
+                    ? ''
+                    : 'Visual reference match: ' + result.reference_match_score + '/100';
+            }
+            if (evaluationLevel) {
+                evaluationLevel.textContent = result.skill_level
+                    ? '· ' + result.skill_level + ' criteria'
+                    : '';
+            }
+            renderScoreMethod(result);
             renderList(strengthsList, result.strengths || []);
             renderList(improvementsList, result.improvements || []);
-            if (detailedFeedback) {
-                detailedFeedback.textContent = result.feedback || result.detailed_feedback || 'No detailed feedback available.';
+            if (evaluationEngine) {
+                evaluationEngine.textContent = result.engine ? '· via ' + result.engine : '';
             }
+
+            var feedback = result.feedback || result.evaluation_result ||
+                result.detailed_feedback || 'No detailed feedback available.';
+            if (detailedFeedback) {
+                if (window.AtelierMarkdown) {
+                    detailedFeedback.innerHTML = AtelierMarkdown.render(feedback);
+                } else {
+                    detailedFeedback.textContent = feedback;
+                }
+            }
+            renderComparison(result);
+            renderMetrics(result.metrics);
+            renderMarks(result.marks || []);
+            renderCaptureDiagnostics(result.capture_diagnostics);
         } catch (err) {
             if (evaluationLoading) evaluationLoading.style.display = 'none';
-            UI.showToast('Evaluation failed. Please try again.', 'error');
+            UI.showToast(err.message || 'Evaluation failed. Please try again.', 'error');
         } finally {
             evaluateBtn.disabled = false;
-            evaluateBtn.textContent = 'Evaluate with AI';
+            evaluateBtn.innerHTML = '<i class="fas fa-robot"></i> Compare & Evaluate';
         }
+    }
+
+    function renderComparison(result) {
+        var path = result.comparison_image;
+        if (!comparisonResult) return;
+        if (!path) {
+            comparisonResult.style.display = 'none';
+            return;
+        }
+        if (comparisonImage) {
+            var base = (typeof API !== 'undefined' && API.MEDIA_URL)
+                ? API.MEDIA_URL : 'http://127.0.0.1:8000/media/';
+            comparisonImage.src = /^https?:\/\//.test(path) ? path : base + path;
+        }
+        comparisonResult.style.display = 'block';
+    }
+
+    function renderMarks(marks) {
+        if (!comparisonMarks) return;
+        if (!marks || !marks.length) {
+            comparisonMarks.innerHTML = '<p class="comparison-no-marks">No stable local differences large enough to mark after photo cleanup and freehand tolerance.</p>';
+            return;
+        }
+        comparisonMarks.innerHTML = '<strong>Stable areas to review</strong><ul>' + marks.map(function(mark) {
+            var category = UI.escapeHtml(mark.category || 'contour');
+            var kind = mark.kind === 'missing'
+                ? 'reference ' + category + ' missing in your sketch'
+                : 'extra student ' + category;
+            return '<li><span class="mark-number">' + Number(mark.number) + '</span> <strong>' +
+                UI.escapeHtml(mark.position || 'drawing') + ':</strong> ' + kind + '</li>';
+        }).join('') + '</ul>';
+    }
+
+    function renderScoreMethod(result) {
+        if (!scoreMethodNote) return;
+        var level = result.skill_level || tutorialSkillLevel?.value || 'intermediate';
+        var weights = result.scoring_weights || {};
+        var parts = Object.keys(weights).map(function(label) {
+            return label + ' ' + Math.round(Number(weights[label]) || 0) + '%';
+        });
+        var referenceWeights = result.reference_weights || {};
+        var referenceParts = Object.keys(referenceWeights).map(function(label) {
+            return label + ' ' + Math.round(Number(referenceWeights[label]) || 0) + '%';
+        });
+        var targets = result.mastery_targets || {};
+        var tolerance = result.analysis_details && result.analysis_details.human_variation
+            ? result.analysis_details.human_variation.freehand_tolerance_pixels
+            : 10;
+        var note = parts.length
+            ? level.charAt(0).toUpperCase() + level.slice(1) +
+                ' mastery score compares the fixed visual metrics with level-specific standards. '
+            : level.charAt(0).toUpperCase() + level.slice(1) +
+                ' standalone assessment; no reference-based mastery score is available.';
+        if (parts.length) note += ' Mastery weights: ' + parts.join(' · ') + '.';
+        if (referenceParts.length) {
+            note += ' Reference-match weights (same at every level): ' + referenceParts.join(' · ') + '.';
+        }
+        if (Object.keys(targets).length) {
+            var targetList = Object.keys(targets).map(function(label) {
+                return label + ' ≥' + Math.round(Number(targets[label]) || 0);
+            });
+            note += ' The reference-match metrics stay fixed; level standards: ' + targetList.join(', ') + '.';
+        }
+        if (tolerance) note += ' The hand-drawing tolerance is fixed at about ' + tolerance + ' px for every level.';
+        scoreMethodNote.textContent = note;
+    }
+
+    function renderCaptureDiagnostics(diagnostics) {
+        if (!comparisonCaptureNotes) return;
+        if (!diagnostics) {
+            comparisonCaptureNotes.innerHTML = '';
+            return;
+        }
+        var warnings = diagnostics.warnings || [];
+        var notes = diagnostics.notes || [];
+        var html = '';
+        if (warnings.length) {
+            html += '<div class="capture-warning"><strong>Photo reliability</strong><ul>' +
+                warnings.map(function(item) { return '<li>' + UI.escapeHtml(item) + '</li>'; }).join('') +
+                '</ul></div>';
+        }
+        if (notes.length) {
+            html += '<div><strong>Photo cleanup</strong><ul>' +
+                notes.map(function(item) { return '<li>' + UI.escapeHtml(item) + '</li>'; }).join('') +
+                '</ul></div>';
+        }
+        comparisonCaptureNotes.innerHTML = html;
+    }
+
+    function renderMetrics(metrics) {
+        if (!metricBreakdown || !metricBars) return;
+        if (!metrics || !Object.keys(metrics).length) {
+            metricBreakdown.style.display = 'none';
+            return;
+        }
+        metricBars.innerHTML = Object.keys(metrics).map(function(label) {
+            var value = Math.min(100, Math.max(0, Number(metrics[label]) || 0));
+            var tone = value >= 75 ? 'good' : value >= 50 ? 'mid' : 'low';
+            return '<div class="metric-row">' +
+                '<span class="metric-label">' + UI.escapeHtml(label) + '</span>' +
+                '<div class="metric-track"><div class="metric-fill ' + tone +
+                '" style="width:' + value + '%"></div></div>' +
+                '<span class="metric-value">' + Math.round(value) + '</span>' +
+                '</div>';
+        }).join('');
+        metricBreakdown.style.display = 'block';
     }
 
     function displayScore(score) {
@@ -347,7 +538,10 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         container.innerHTML = items.map(function(item) {
-            return '<li class="list-item">' + UI.escapeHtml(item) + '</li>';
+            var content = window.AtelierMarkdown
+                ? AtelierMarkdown.render(item)
+                : UI.escapeHtml(item);
+            return '<li class="list-item">' + content + '</li>';
         }).join('');
     }
 
@@ -355,41 +549,21 @@ document.addEventListener('DOMContentLoaded', function() {
     referenceUploadArea?.addEventListener('click', function() {
         referenceFileInput?.click();
     });
-
     referenceUploadArea?.addEventListener('dragover', function(e) {
         e.preventDefault();
         this.classList.add('dragover');
     });
-
     referenceUploadArea?.addEventListener('dragleave', function() {
         this.classList.remove('dragover');
     });
-
     referenceUploadArea?.addEventListener('drop', function(e) {
         e.preventDefault();
         this.classList.remove('dragover');
-        var file = e.dataTransfer.files[0];
-        if (file) handleReferenceFileSelect(file);
+        handleReferenceFile(e.dataTransfer.files[0]);
     });
-
     referenceFileInput?.addEventListener('change', function(e) {
-        var file = e.target.files[0];
-        if (file) handleReferenceFileSelect(file);
+        handleReferenceFile(e.target.files[0]);
     });
-
-    function handleReferenceFileSelect(file) {
-        if (!file) return;
-        referenceImageFile = file;
-        if (referencePreview) referencePreview.style.display = 'block';
-        var reader = new FileReader();
-        reader.onload = function(ev) {
-            if (referencePreviewImage) referencePreviewImage.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-    }
-
-    referenceUploadArea?.addEventListener('click', function() { referenceFileInput?.click(); });
-    referenceFileInput?.addEventListener('change', function(e) { handleReferenceFile(e.target.files[0]); });
 
     function handleReferenceFile(file) {
         if (!file) return;
@@ -402,6 +576,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         referenceImageFile = file;
+        showReferenceSelection(file, false);
         var reader = new FileReader();
         reader.onload = function(ev) {
             if (referencePreviewImage) referencePreviewImage.src = ev.target.result;
