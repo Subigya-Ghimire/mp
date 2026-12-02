@@ -36,9 +36,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderStats(stats) {
-        if (totalLessonsEl) totalLessonsEl.textContent = stats.lessons_completed ?? 0;
-        if (totalExercisesEl) totalExercisesEl.textContent = stats.exercises_done ?? 0;
-        if (totalQueriesEl) totalQueriesEl.textContent = stats.mentor_queries ?? 0;
+        if (totalLessonsEl) totalLessonsEl.textContent = stats.total_lessons_completed ?? stats.lessons_completed ?? 0;
+        if (totalExercisesEl) totalExercisesEl.textContent = stats.total_exercises_done ?? stats.exercises_done ?? 0;
+        if (totalQueriesEl) totalQueriesEl.textContent = stats.total_mentor_queries ?? stats.mentor_queries ?? 0;
         if (currentStreakEl) currentStreakEl.textContent = stats.streak_days ?? 0;
     }
 
@@ -52,8 +52,8 @@ document.addEventListener('DOMContentLoaded', function() {
         var data = lessonHistory.data || [2, 3, 5, 4];
 
         var gradient = ctx.createLinearGradient(0, 0, 0, 200);
-        gradient.addColorStop(0, '#f0a832');
-        gradient.addColorStop(1, '#d97706');
+        gradient.addColorStop(0, '#FFFFFF');
+        gradient.addColorStop(1, 'rgba(255, 255, 255, 0.18)');
 
         new Chart(ctx, {
             type: 'bar',
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     label: 'Lessons Completed',
                     data: data,
                     backgroundColor: gradient,
-                    borderColor: '#d97706',
+                    borderColor: 'rgba(255, 255, 255, 0.55)',
                     borderWidth: 1,
                     borderRadius: 4,
                     barPercentage: 0.6
@@ -76,9 +76,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     legend: { display: false }
                 },
                 scales: {
+                    x: {
+                        ticks: { color: 'rgba(255, 255, 255, 0.45)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.06)' }
+                    },
                     y: {
                         beginAtZero: true,
-                        ticks: { stepSize: 1 }
+                        ticks: { stepSize: 1, color: 'rgba(255, 255, 255, 0.45)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.06)' }
                     }
                 }
             }
@@ -92,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var ctx = canvas.getContext('2d');
 
         var defaultLabels = ['Perspective', 'Shading', 'Anatomy', 'Line Control', 'Composition'];
-        var defaultColors = ['#f0a832', '#34d399', '#60a5fa', '#a78bfa', '#f87171'];
+        var defaultColors = ['#FFFFFF', '#C9D4E8', '#8BB8FF', '#E0B4C8', '#A0A0A0'];
 
         var labels = defaultLabels;
         var data = defaultLabels.map(function(skill) {
@@ -109,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     data: data,
                     backgroundColor: defaultColors,
                     borderWidth: 2,
-                    borderColor: '#1a1a2e'
+                    borderColor: '#0E0E17'
                 }]
             },
             options: {
@@ -119,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            color: '#e0e0e0',
+                            color: 'rgba(255, 255, 255, 0.6)',
                             padding: 12
                         }
                     }
@@ -139,9 +144,13 @@ document.addEventListener('DOMContentLoaded', function() {
         achievementsContainer.innerHTML = achievements.map(function(ach) {
             var unlocked = ach.unlocked || ach.status === 'unlocked';
             var filterStyle = unlocked ? '' : 'style="filter: grayscale(1); opacity: 0.5;"';
+            var icon = ach.icon || '';
+            var iconHtml = icon.indexOf('fa-') === 0
+                ? '<i class="fas ' + icon + '"></i>'
+                : (icon || '&#9733;');
             return '<div class="achievement-badge" ' + filterStyle + '>' +
-                '<div class="achievement-badge__icon">' + (ach.icon || '&#9733;') + '</div>' +
-                '<div class="achievement-name">' + UI.escapeHtml(ach.name || 'Achievement') + '</div>' +
+                '<div class="achievement-badge__icon">' + iconHtml + '</div>' +
+                '<div class="achievement-name">' + UI.escapeHtml(ach.title || ach.name || 'Achievement') + '</div>' +
                 '<div class="achievement-description">' + UI.escapeHtml(ach.description || '') + '</div>' +
                 '</div>';
         }).join('');

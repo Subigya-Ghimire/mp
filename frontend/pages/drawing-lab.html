@@ -7,7 +7,12 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@200;300;400;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/landing.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/responsive.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -141,6 +146,48 @@
                     <h3>Submit & Evaluate</h3>
                 </div>
                 <div class="card-body">
+                    <!-- Reference Analysis & Tutorial Generation -->
+                    <div class="reference-tutorial-panel">
+                        <h4>Reference Analysis & Tutorial</h4>
+                        <div class="tool-row">
+                            <label for="tutorialSkillLevel">My skill level:</label>
+                            <select id="tutorialSkillLevel" class="form-input">
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="upload-area" id="referenceUploadArea">
+                            <i class="fas fa-image upload-icon"></i>
+                            <p>Upload a reference image to analyze and build a tutorial</p>
+                            <input type="file" id="referenceFileInput" accept="image/jpeg,image/png,image/webp" hidden>
+                        </div>
+                        <div id="referencePreview" class="submission-preview" style="display:none">
+                            <img id="referencePreviewImage" class="preview-image" alt="Reference preview">
+                            <button id="analyzeReferenceBtn" class="btn btn-secondary"><i class="fas fa-magnifying-glass"></i> Analyze Reference</button>
+                            <button id="generateTutorialBtn" class="btn btn-primary"><i class="fas fa-wand-magic-sparkles"></i> Generate Tutorial</button>
+                        </div>
+                        <div id="referenceLoading" class="loading-indicator" style="display:none"><i class="fas fa-spinner fa-spin"></i> Processing reference...</div>
+                        <div id="analysisResults" style="display:none" class="analysis-results"></div>
+                        <div id="tutorialResults" style="display:none" class="tutorial-results"></div>
+                        <div id="svgTutorialAnimation" class="svg-tutorial-animation" style="display:none">
+                            <svg id="tutorialSvg" width="600" height="400" viewBox="0 0 600 400" aria-label="Animated tutorial strokes"></svg>
+                            <div class="animation-controls">
+                                <button id="tutorialPlayBtn" class="btn btn-primary" type="button"><i class="fas fa-play"></i> Play</button>
+                                <button id="tutorialPauseBtn" class="btn btn-secondary" type="button"><i class="fas fa-pause"></i> Pause</button>
+                                <button id="tutorialStopBtn" class="btn btn-secondary" type="button"><i class="fas fa-stop"></i> Stop</button>
+                                <label for="tutorialSpeed">Speed:</label>
+                                <select id="tutorialSpeed" class="form-input speed-select">
+                                    <option value="0.5">0.5x</option>
+                                    <option value="1" selected>1x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2">2x</option>
+                                </select>
+                            </div>
+                            <div id="tutorialStepProgress"></div>
+                        </div>
+                    </div>
+
                     <!-- File Upload -->
                     <div class="upload-area" id="uploadArea">
                         <i class="fas fa-cloud-upload-alt upload-icon"></i>
@@ -217,5 +264,6 @@
     <script src="../js/pages/drawing-lab.js"></script>
     <script src="../js/canvas-draw.js"></script>
     <script src="../js/camera.js"></script>
+    <script src="../js/svg-animator.js"></script>
 </body>
 </html>

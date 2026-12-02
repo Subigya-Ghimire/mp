@@ -58,10 +58,26 @@ class UserDrawingSubmissionSerializer(serializers.ModelSerializer):
 
 class RoadmapItemSerializer(serializers.ModelSerializer):
     module_title = serializers.CharField(source='module.title', read_only=True)
+    lessons = serializers.SerializerMethodField()
+    progress = serializers.SerializerMethodField()
 
     class Meta:
         model = RoadmapItem
-        fields = ('id', 'roadmap', 'module', 'module_title', 'order_index', 'status', 'started_at', 'completed_at')
+        fields = ('id', 'roadmap', 'module', 'module_title', 'lessons', 'progress', 'order_index', 'status', 'started_at', 'completed_at')
+
+    def get_lessons(self, obj):
+        return [
+            {
+                'id': lesson.id,
+                'title': lesson.title,
+                'estimated_minutes': lesson.estimated_minutes,
+                'order_index': lesson.order_index,
+            }
+            for lesson in obj.module.lessons.all().order_by('order_index')
+        ]
+
+    def get_progress(self, obj):
+        return {'completed': 100, 'in_progress': 50, 'pending': 0, 'locked': 0}.get(obj.status, 0)
 
 class UserRoadmapSerializer(serializers.ModelSerializer):
     items = RoadmapItemSerializer(many=True, read_only=True)

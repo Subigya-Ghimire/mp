@@ -1,0 +1,148 @@
+/* --- Counter Value --- */
+.counter-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .drawing-lab {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .drawing-controls {
+    order: -1;
+  }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main-with-sidebar { margin-left: 0; }
+
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+
+  .chat-container { flex-direction: column; height: auto; }
+  .chat-sessions { width: 100%; max-height: 200px; border-right: none; border-bottom: 1px solid var(--border-color-light); }
+  .chat-main .chat-message { max-width: 90%; }
+
+  .nav-links { display: none; }
+  .landing-nav-links .nav-link { display: none; }
+  .mobile-menu-btn { display: flex !important; }
+
+  .footer-trionn .footer-grid { grid-template-columns: 1fr 1fr; }
+  .dashboard-columns { grid-template-columns: 1fr; }
+  .charts-row { grid-template-columns: 1fr; }
+  .feedback-columns { grid-template-columns: 1fr; }
+  .checkbox-grid { grid-template-columns: 1fr; }
+
+  .hero-trionn .hero-title { font-size: clamp(2rem, 10vw, 3rem); }
+  .vision-trionn .vision-large-title { font-size: clamp(2rem, 8vw, 3rem); }
+  .feature-card-trionn { padding: var(--space-xl); }
+  .custom-cursor { display: none; }
+
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  .evaluation-header {
+    flex-direction: column;
+  }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .page-header h1 { font-size: var(--font-size-2xl); }
+  .main-with-sidebar, .main-full { padding: var(--space-md); }
+  .footer-trionn .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* --- Mobile Menu --- */
+.mobile-menu-btn { display: none; }
+.mobile-menu {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--space-md);
+  z-index: 999;
+  display: none;
+}
+.mobile-menu.open { display: block; }
+.mobile-menu a {
+  display: block;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-secondary);
+  border-radius: var(--border-radius-sm);
+}
+.mobile-menu a:hover { background: var(--color-accent-subtle); color: var(--color-text-accent); }
+
+/* --- Reference and Analysis Panels --- */
+.reference-tutorial-panel {
+  margin-bottom: var(--space-lg);
+  padding: var(--space-md);
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius-lg);
+  background: rgba(255, 255, 255, 0.04);
+}
+.reference-tutorial-panel .tool-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+.reference-tutorial-panel .tool-row .form-input {
+  max-width: 180px;
+}
+.analysis-results,
+.tutorial-results {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--border-radius-md);
+  background: var(--color-bg-secondary);
+}
+.tutorial-step-list {
+  padding-left: 1.25rem;
+}
+.tutorial-step-list li {
+  margin-bottom: var(--space-sm);
+  line-height: 1.55;
+}
+
+/* Static interaction mode: no hover movement or card tilting */
+.theme-warm .card,
+.theme-warm .stat-card,
+.theme-warm .exercise-card,
+.theme-warm .dash-action,
+.theme-warm .dash-reco,
+.theme-warm .avatar-upload,
+.theme-warm .tag,
+.theme-warm .interest-tag,
+.theme-warm .tool-btn,
+.theme-warm .upload-area,
+.theme-warm .tab-btn {
+  transform: none !important;
+}
+
+.theme-warm .card:hover,
+.theme-warm .stat-card:hover,
+.theme-warm .exercise-card:hover,
+.theme-warm .dash-action:hover,
+.theme-warm .dash-action-primary:hover,
+.theme-warm .dash-reco:hover,
+.theme-warm .avatar-upload:hover,
+.theme-warm .tag:hover,
+.theme-warm .interest-tag:hover,
+.theme-warm .tool-btn:hover,
+.theme-warm .upload-area:hover,
+.theme-warm .tab-btn:hover,
+.theme-warm .stat-card.stat-card-enhanced:hover .stat-icon,
+.theme-warm .dash-reco:hover .dash-reco-arrow {
+  transform: none !important;
+}

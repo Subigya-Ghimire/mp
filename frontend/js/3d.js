@@ -63,11 +63,9 @@
             var color = palette[i % palette.length];
             var mat = new THREE.MeshPhongMaterial({
                 color: color,
-                emissive: color,
-                emissiveIntensity: 0.05,
                 wireframe: true,
                 transparent: true,
-                opacity: 0.12 + Math.random() * 0.14,
+                opacity: 0.04 + Math.random() * 0.05,
                 depthWrite: false,
             });
             var mesh = new THREE.Mesh(geo, mat);
@@ -86,12 +84,9 @@
             shapes.push(mesh);
         }
 
-        // Mouse parallax (lerped)
+        // Pointer parallax is disabled for a stable interface.
         var mouseX = 0, mouseY = 0, tx = 0, ty = 0;
-        document.addEventListener('mousemove', function(e) {
-            tx = (e.clientX / window.innerWidth - 0.5) * 2;
-            ty = (e.clientY / window.innerHeight - 0.5) * 2;
-        }, { passive: true });
+        // No mouse listener: the background remains in place while hovering.
 
         var rafId = null;
         function animate() {
@@ -102,8 +97,7 @@
             mouseY += (ty - mouseY) * 0.04;
 
             group.rotation.y += 0.0005;
-            group.rotation.x += mouseY * 0.002;
-            group.rotation.y += mouseX * 0.002;
+            group.rotation.x = 0;
 
             for (var i = 0; i < shapes.length; i++) {
                 var s = shapes[i];
@@ -133,6 +127,9 @@
     // 2. 3D CARD TILT (theme-warm pages only)
     // ------------------------------------------------------------------
     function initTilt() {
+        // Hover effects are intentionally disabled: dashboard cards stay fixed.
+        return;
+
         if (!document.body || !document.body.classList.contains('theme-warm')) return;
 
         var MAX_X = 6;   // degrees

@@ -1,0 +1,305 @@
+/* ============================================
+   Atelier - Main Stylesheet
+   AI-Powered Art Learning Platform
+   ============================================ */
+
+/* --- CSS Variables / Design Tokens --- */
+:root {
+  /* Primary palette - Warm artistic tones */
+  --color-bg-primary: #020204;
+  --color-bg-secondary: #05050A;
+  --color-bg-card: #111118;
+  --color-bg-card-hover: #1A1A22;
+  --color-bg-elevated: #1A1A22;
+  --color-bg-input: #0A0A0F;
+
+  /* Accent colors - Monochrome */
+  --color-accent-primary: #FFFFFF;
+  --color-accent-secondary: #E0E0E0;
+  --color-accent-tertiary: #A0A0A0;
+  --color-accent-glow: rgba(255, 255, 255, 0.15);
+  --color-accent-glow-strong: rgba(255, 255, 255, 0.3);
+  --color-accent-subtle: rgba(255, 255, 255, 0.05);
+
+  /* Text colors */
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #A0A0A0;
+  --color-text-muted: #666666;
+  --color-text-accent: #FFFFFF;
+
+  /* Status colors */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-info: #60a5fa;
+
+  /* Borders */
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-color-light: rgba(255, 255, 255, 0.05);
+  --border-radius-sm: 6px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 16px;
+  --border-radius-xl: 24px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 20px var(--color-accent-glow);
+
+  /* Glassmorphism */
+  --glass-bg: rgba(17, 17, 24, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 16px;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+  /* Gradients */
+  --gradient-accent: linear-gradient(135deg, #FFFFFF 0%, #EDEDED 55%, #D2D2D2 100%);
+  --gradient-accent-h: linear-gradient(90deg, #FFFFFF 0%, #D2D2D2 100%);
+  --gradient-gold: linear-gradient(135deg, #FFFFFF, #E0E0E0, #A0A0A0);
+  --gradient-gold-subtle: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
+  --gradient-text: linear-gradient(135deg, #FFFFFF, #E0E0E0, #A0A0A0);
+  --gradient-card-border: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-display: 'Playfair Display', Georgia, serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-4xl: 2.5rem;
+  --font-size-5xl: 3.5rem;
+  --font-size-6xl: 4.5rem;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+  --transition-bounce: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --header-height: 64px;
+  --max-content-width: 1200px;
+}
+
+/* --- Light landing page theme (black & white, white-dominant) --- */
+.landing-light {
+  --color-accent-primary: #000000;
+  --color-text-primary: #1A1A1A;
+  --color-text-muted: #999999;
+  --color-text-secondary: #888888;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-color-light: rgba(0, 0, 0, 0.04);
+}
+.landing-light .navbar-landing .nav-link::after {
+  background: #000000;
+}
+.landing-light .hero-trionn {
+  background: #FFFFFF;
+}
+.landing-light .feature-card-trionn {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+.landing-light .feature-card-trionn:hover {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06);
+}
+.landing-light .feature-card-trionn .feature-icon-wrapper {
+  background: rgba(0, 0, 0, 0.04);
+  color: #000000;
+}
+.landing-light .feature-card-trionn:hover .feature-icon-wrapper {
+  background: #000000;
+  color: #FFFFFF;
+}
+.landing-light .step-trionn p,
+.landing-light .feature-card-trionn p {
+  color: #888888;
+}
+.landing-light .step-trionn .step-number {
+  color: #000000;
+  opacity: 0.08;
+}
+.landing-light .testimonial-trionn .testimonial-text {
+  color: #888888;
+}
+.landing-light .testimonial-trionn .testimonial-avatar {
+  background: rgba(0, 0, 0, 0.05);
+  color: #000000;
+}
+.landing-light .vision-trionn {
+  background: #FFFFFF;
+}
+.landing-light .footer-trionn .footer-desc,
+.landing-light .footer-trionn .footer-col a {
+  color: #888888;
+}
+.landing-light .footer-trionn {
+  border-top-color: rgba(0, 0, 0, 0.05);
+}
+.landing-light .footer-trionn .footer-bottom {
+  border-top-color: rgba(0, 0, 0, 0.05);
+  color: #999999;
+}
+.landing-light .footer-trionn .footer-social a {
+  border-color: rgba(0, 0, 0, 0.08);
+  color: #888888;
+}
+.landing-light .footer-trionn .footer-social a:hover {
+  border-color: #000000;
+  color: #000000;
+}
+.landing-light .glass-card {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+.landing-light .marquee-trionn {
+  border-top-color: rgba(0, 0, 0, 0.04) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.04) !important;
+  background: #FFFFFF;
+}
+.landing-light .marquee-item {
+  color: #888888;
+}
+.landing-light .stripe-divider {
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.04), transparent);
+}
+.landing-light .scroll-indicator {
+  color: #BBBBBB;
+}
+.landing-light .scroll-indicator .scroll-line {
+  background: linear-gradient(180deg, #000000, transparent);
+}
+.landing-light .footer-col h4 {
+  color: #000000;
+}
+.landing-light .cta-trionn {
+  background: #FAFAFA;
+}
+.landing-light .cta-trionn p {
+  color: #888888;
+}
+.landing-light .btn-arrow-group {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+.landing-light .btn-arrow-group.btn-arrow-left {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* --- App dark theme (mirrors the landing page) --- */
+.theme-warm {
+  --color-bg-primary: #05050A;
+  --color-bg-secondary: #08080F;
+  --color-bg-card: #0E0E17;
+  --color-bg-card-hover: #15151F;
+  --color-bg-elevated: #16161F;
+  --color-bg-input: #0B0B13;
+
+  --color-accent-primary: #FFFFFF;
+  --color-accent-secondary: #E0E0E0;
+  --color-accent-tertiary: #A0A0A0;
+  --color-accent-glow: rgba(255, 255, 255, 0.14);
+  --color-accent-glow-strong: rgba(255, 255, 255, 0.28);
+  --color-accent-subtle: rgba(255, 255, 255, 0.06);
+
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: rgba(255, 255, 255, 0.6);
+  --color-text-muted: rgba(255, 255, 255, 0.38);
+  --color-text-accent: #FFFFFF;
+
+  --color-success: #7ED9B0;
+  --color-warning: #F0C36D;
+  --color-error: #F08A8A;
+  --color-info: #8BB8FF;
+
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-color-light: rgba(255, 255, 255, 0.07);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 60px rgba(0, 0, 0, 0.6);
+
+  --glass-bg: rgba(10, 10, 18, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 16px;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  --gradient-accent: linear-gradient(135deg, #FFFFFF 0%, #EDEDED 55%, #D2D2D2 100%);
+  --gradient-accent-h: linear-gradient(90deg, #FFFFFF 0%, #D2D2D2 100%);
+  --gradient-gold: linear-gradient(135deg, #FFFFFF, #E0E0E0, #A0A0A0);
+  --gradient-gold-subtle: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  --gradient-text: linear-gradient(135deg, #FFFFFF, #E0E0E0, #A0A0A0);
+  --gradient-card-border: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+}
+
+/* Dark theme overrides for previously hardcoded light elements */
+.theme-warm body::before {
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(122, 200, 255, 0.035) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 94, 156, 0.02) 0%, transparent 50%);
+}
+.theme-warm .navbar {
+  background: rgba(5, 5, 10, 0.88) !important;
+  border-bottom-color: var(--border-color-light);
+}
+.theme-warm .progress-bar {
+  background: rgba(255, 255, 255, 0.08);
+}
+.theme-warm ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2A2A36, #14141C);
+}
+.theme-warm .btn-primary {
+  color: #05050A;
+}
+.theme-warm .brand-icon,
+.theme-warm .nav-brand .brand-icon {
+  color: #05050A;
+}
+.theme-warm .score-circle-bg {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+/* Sketch surfaces stay paper-light so ink remains readable */
+.theme-warm .canvas-container {
+  background: #FBF9F4;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* --- Ambient 3D Background (dashboard pages) --- */
+#bg3d {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+#bg3d canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 3D card tilt on warm-theme pages (transforms set inline by js/3d.js) */
+.theme-warm .card,
+.theme-warm .stat-card,
+.theme-warm .exercise-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}

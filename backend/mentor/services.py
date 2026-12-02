@@ -1,6 +1,7 @@
 import os
 import json
-import numpy as np
+import math
+import random
 
 # Optional: sentence-transformers (heavy ML package)
 try:
@@ -45,10 +46,22 @@ def generate_embedding(text):
     embedder = get_embedder()
     if embedder:
         return embedder.encode(text).tolist()
-    # Simple fallback: create a deterministic vector from character codes
-    # This is NOT semantically meaningful but allows the system to function
-    np.random.seed(hash(text) % (2**31))
-    return np.random.rand(384).tolist()
+    # Simple fallback: create a deterministic vector from the text hash.
+    # This is NOT semantically meaningful but allows the system to function.
+    rng = random.Random(hash(text) % (2**31))
+    return [rng.random() for _ in range(384)]
+
+def _cosine_similarity(a, b):
+    """Pure-Python cosine similarity (avoids a hard numpy dependency)."""
+    if not a or not b:
+        return 0.0
+    dot = norm_a = norm_b = 0.0
+    for x, y in zip(a, b):
+        dot += x * y
+        norm_a += x * x
+        norm_b += y * y
+    denom = math.sqrt(norm_a) * math.sqrt(norm_b)
+    return dot / (denom + 1e-10) if denom else 0.0
 
 def search_knowledge_base(query, top_k=3):
     """Search the knowledge base for chunks relevant to the query."""
@@ -59,7 +72,7 @@ def search_knowledge_base(query, top_k=3):
     for chunk in chunks:
         emb = chunk.embedding
         if emb:
-            sim = np.dot(query_emb, emb) / (np.linalg.norm(query_emb) * np.linalg.norm(emb) + 1e-10)
+            sim = _cosine_similarity(query_emb, emb)
             scored.append((sim, chunk))
     scored.sort(key=lambda x: -x[0])
     return [c for _, c in scored[:top_k]]
@@ -148,3 +161,100 @@ def fallback_response(query):
         if key in query:
             return resp
     return f"That's a great question about '{query}'! As a general tip: break down complex subjects into basic shapes (boxes, spheres, cylinders), establish your light source for shading, and practice regularly with warm-up exercises. Every master artist started with the fundamentals!"
+
+def analyze_reference_image(image_path, skill_level="beginner"):
+    """Analyze a reference image and return structured construction data."""
+    model = get_genai_model()
+    if not model:
+        return {
+            "subject": "Reference subject",
+            "components": ["main silhouette", "major proportions", "small details"],
+            "basic_shapes": ["circle", "rectangle", "triangle"],
+            "construction_structure": "Start with the largest silhouette, then divide it into simple geometric forms.",
+            "complexity": "medium",
+            "confidence": "fallback",
+        }
+
+    try:
+        import PIL.Image
+        img = PIL.Image.open(image_path)
+        prompt = f"""Analyze this drawing reference for a {skill_level} artist.
+Return ONLY valid JSON with this exact structure:
+{{
+  "subject": "short subject name",
+  "components": ["major visible components"],
+  "basic_shapes": ["simple geometric shapes used for construction"],
+  "construction_structure": "clear sequence for breaking the subject into forms",
+  "complexity": "beginner|intermediate|advanced",
+  "confidence": "high|medium|low"
+}}
+Do not use markdown code fences."""
+        response = model.generate_content([prompt, img])
+        text = response.text.strip()
+        if text.startswith('```'):
+            text = text.split('\n', 1)[1].rsplit('```', 1)[0]
+        result = json.loads(text.strip())
+        result.setdefault("subject", "Reference subject")
+        result.setdefault("components", [])
+        result.setdefault("basic_shapes", [])
+        result.setdefault("construction_structure", "")
+        result.setdefault("complexity", skill_level)
+        result.setdefault("confidence", "medium")
+        return result
+    except Exception:
+        return analyze_reference_image.__defaults__ if False else {
+            "subject": "Reference subject",
+            "components": ["main silhouette", "major proportions", "small details"],
+            "basic_shapes": ["circle", "rectangle", "triangle"],
+            "construction_structure": "Start with the largest silhouette, then divide it into simple geometric forms.",
+            "complexity": "medium",
+            "confidence": "fallback",
+        }
+
+
+def generate_drawing_tutorial(image_path, skill_level="beginner"):
+    """Generate a structured, sequential drawing tutorial as JSON."""
+    analysis = analyze_reference_image(image_path, skill_level)
+    model = get_genai_model()
+
+    if not model:
+        steps = [
+            {"step": 1, "title": "Observe and set proportions", "instruction": "Lightly mark the overall width and height, then place the main silhouette.", "shapes": ["bounding box", "center line"]},
+            {"step": 2, "title": "Build with simple shapes", "instruction": "Replace the main components with circles, ellipses, cylinders, boxes, or triangles.", "shapes": analysis.get("basic_shapes", ["circle", "rectangle"])},
+            {"step": 3, "title": "Connect and refine", "instruction": "Connect the simple forms and refine the shared edges into recognizable contours.", "shapes": ["contour lines", "shared edges"]},
+            {"step": 4, "title": "Add value and finish", "instruction": "Locate the light source, add shadows first, then finish with highlights and details.", "shapes": ["shadow families", "highlights"]},
+        ]
+        return {"title": f"Drawing {analysis.get('subject', 'the Reference')}", "skill_level": skill_level, "estimated_duration": "20-30 minutes", "analysis": analysis, "steps": steps}
+
+    try:
+        import PIL.Image
+        img = PIL.Image.open(image_path)
+        prompt = f"""Create a drawing tutorial for a {skill_level} artist using this reference.
+Image analysis: {json.dumps(analysis)}
+Return ONLY valid JSON:
+{{
+  "title": "tutorial title",
+  "skill_level": "{skill_level}",
+  "estimated_duration": "duration",
+  "analysis": {json.dumps(analysis)},
+  "steps": [
+    {{"step": 1, "title": "step title", "instruction": "specific action", "shapes": ["shapes or drawing operations"]}}
+  ]
+}}
+Generate 4-8 appropriate steps. Be explicit and sequential. Do not use markdown."""
+        response = model.generate_content([prompt, img])
+        text = response.text.strip()
+        if text.startswith('```'):
+            text = text.split('\n', 1)[1].rsplit('```', 1)[0]
+        result = json.loads(text.strip())
+        result.setdefault("analysis", analysis)
+        result.setdefault("steps", [])
+        return result
+    except Exception:
+        return generate_drawing_tutorial(image_path, "beginner") if False else {
+            "title": f"Drawing {analysis.get('subject', 'the Reference')}",
+            "skill_level": skill_level,
+            "estimated_duration": "20-30 minutes",
+            "analysis": analysis,
+            "steps": [{"step": 1, "title": "Observe proportions", "instruction": "Mark the overall width and height, then divide the reference into major parts.", "shapes": ["bounding box"]}],
+        }

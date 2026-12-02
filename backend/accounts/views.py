@@ -43,3 +43,29 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     def get_object(self):
         profile, created = UserProfile.objects.get_or_create(user=self.request.user)
         return profile
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        profile = self.get_object()
+        profile.skill_level = request.data.get('skill_level', profile.skill_level)
+        if 'interests' in request.data:
+            profile.interests = request.data.get('interests')
+        if 'artistic_goals' in request.data:
+            profile.artistic_goals = request.data.get('artistic_goals', '')
+        elif 'goals' in request.data:
+            profile.artistic_goals = request.data.get('goals', '')
+        if 'avatar' in request.FILES:
+            profile.avatar = request.FILES['avatar']
+        profile.save()
+
+        user = request.user
+        if 'username' in request.data:
+            username = str(request.data.get('username', '')).strip()
+            if username:
+                user.username = username
+        if 'email' in request.data:
+            user.email = request.data.get('email', '')
+        user.save()
+
+        serializer = self.get_serializer(profile)
+        return Response({'success': True, **serializer.data})

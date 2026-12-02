@@ -302,12 +302,12 @@ const CanvasDraw = (() => {
       // Render: draw all completed steps fully, current step partially
       this.clear();
       for (let i = 0; i < stepIndex; i++) {
-        this._drawStep(this.steps[i], 1);
+        this._drawStep(this.steps[i], 1, false);
       }
 
       // Draw current step partially
       if (this.steps[stepIndex]) {
-        this._drawStep(this.steps[stepIndex], this.currentProgress);
+        this._drawStep(this.steps[stepIndex], this.currentProgress, true);
       }
 
       this.animationId = requestAnimationFrame(() => this._animate());
@@ -317,18 +317,18 @@ const CanvasDraw = (() => {
       // Draw all steps up to current
       this.clear();
       for (let i = 0; i <= this.currentStep && i < this.steps.length; i++) {
-        this._drawStep(this.steps[i], i === this.currentStep ? this.currentProgress : 1);
+        this._drawStep(this.steps[i], i === this.currentStep ? this.currentProgress : 1, i === this.currentStep);
       }
     }
 
     _renderAllSteps() {
       this.clear();
       for (let i = 0; i < this.steps.length; i++) {
-        this._drawStep(this.steps[i], 1);
+        this._drawStep(this.steps[i], 1, false);
       }
     }
 
-    _drawStep(step, progress) {
+    _drawStep(step, progress, isCurrent) {
       const ctx = this.ctx;
       const p = Math.min(1, Math.max(0, progress));
 
@@ -432,13 +432,16 @@ const CanvasDraw = (() => {
           break;
 
         case 'text':
+          // Only the current step's instruction is shown, pinned to the bottom
+          // of the canvas so labels never stack or clip as the animation runs.
+          if (!isCurrent) break;
           ctx.save();
           ctx.fillStyle = step.color || '#666';
           ctx.font = step.font || '14px sans-serif';
           ctx.globalAlpha = p;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(step.content || '', step.x, step.y);
+          ctx.fillText(step.content || '', this.canvas.width / 2, this.canvas.height - 18);
           ctx.restore();
           break;
 

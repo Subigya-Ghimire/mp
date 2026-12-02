@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/learning/', include('learning.urls')),
     path('api/progress/', include('progress.urls')),
     path('api/mentor/', include('mentor.urls')),
+    path('api/tutorials/', include('tutorials.urls')),
 ]
 
 if settings.DEBUG:

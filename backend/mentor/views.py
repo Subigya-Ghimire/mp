@@ -10,7 +10,12 @@ from .serializers import (
     ChatSessionListSerializer, ChatSessionDetailSerializer,
     ChatMessageSerializer, ChatInputSerializer, SketchEvaluationSerializer
 )
-from .services import search_knowledge_base, get_ai_response, evaluate_sketch
+from .services import (
+    search_knowledge_base, get_ai_response, evaluate_sketch,
+    analyze_reference_image, generate_drawing_tutorial,
+)
+from uuid import uuid4
+from PIL import Image as PILImage
 
 class SessionListCreateView(generics.ListCreateAPIView):
     permission_classes = (IsAuthenticated,)
@@ -107,3 +112,88 @@ class EvaluationListView(generics.ListAPIView):
 
     def get_queryset(self):
         return SketchEvaluation.objects.filter(user=self.request.user)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def analyze_image_view(request):
+    if 'image' not in request.FILES:
+        return Response({'error': 'No image provided'}, status=status.HTTP_400_BAD_REQUEST)
+
+    image_file = request.FILES['image']
+    image_path = os.path.join(settings.MEDIA_ROOT, 'analysis', image_file.name)
+    os.makedirs(os.path.dirname(image_path), exist_ok=True)
+
+    with open(image_path, 'wb+') as f:
+        for chunk in image_file.chunks():
+            f.write(chunk)
+
+    # Analyze the image
+    analysis_result = analyze_reference_image(image_path)
+
+    return Response({'analysis_result': analysis_result}, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def analyze_reference_view(request):
+    if 'image' not in request.FILES:
+        return Response({'error': 'No image provided'}, status=status.HTTP_400_BAD_REQUEST)
+
+    image_file = request.FILES['image']
+    if not image_file.content_type or not image_file.content_type.startswith('image/'):
+        return Response({'error': 'Please upload a valid image file.'}, status=status.HTTP_400_BAD_REQUEST)
+    if image_file.size > 10 * 1024 * 1024:
+        return Response({'error': 'Image is too large. Maximum size is 10 MB.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    skill_level = request.data.get('skill_level', 'beginner')
+    if skill_level not in ('beginner', 'intermediate', 'advanced'):
+        skill_level = 'beginner'
+
+    filename = f"reference_{uuid4().hex}_{os.path.basename(image_file.name)}"
+    image_path = os.path.join(settings.MEDIA_ROOT, 'references', filename)
+    os.makedirs(os.path.dirname(image_path), exist_ok=True)
+    with open(image_path, 'wb+') as destination:
+        for chunk in image_file.chunks():
+            destination.write(chunk)
+
+    try:
+        with PILImage.open(image_path) as checked:
+            checked.verify()
+    except Exception:
+        os.remove(image_path)
+        return Response({'error': 'The uploaded file is not a readable image.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    result = analyze_reference_image(image_path, skill_level)
+    return Response({'skill_level': skill_level, **result}, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def generate_tutorial_view(request):
+    if 'image' not in request.FILES:
+        return Response({'error': 'No image provided'}, status=status.HTTP_400_BAD_REQUEST)
+
+    image_file = request.FILES['image']
+    if not image_file.content_type or not image_file.content_type.startswith('image/'):
+        return Response({'error': 'Please upload a valid image file.'}, status=status.HTTP_400_BAD_REQUEST)
+    if image_file.size > 10 * 1024 * 1024:
+        return Response({'error': 'Image is too large. Maximum size is 10 MB.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    skill_level = request.data.get('skill_level', 'beginner')
+    if skill_level not in ('beginner', 'intermediate', 'advanced'):
+        skill_level = 'beginner'
+
+    filename = f"tutorial_{uuid4().hex}_{os.path.basename(image_file.name)}"
+    image_path = os.path.join(settings.MEDIA_ROOT, 'tutorials', filename)
+    os.makedirs(os.path.dirname(image_path), exist_ok=True)
+    with open(image_path, 'wb+') as destination:
+        for chunk in image_file.chunks():
+            destination.write(chunk)
+
+    try:
+        with PILImage.open(image_path) as checked:
+            checked.verify()
+    except Exception:
+        os.remove(image_path)
+        return Response({'error': 'The uploaded file is not a readable image.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    result = generate_drawing_tutorial(image_path, skill_level)
+    return Response(result, status=status.HTTP_200_OK)

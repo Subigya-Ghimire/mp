@@ -121,8 +121,8 @@ document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.dash-sparkline').forEach(function(canvas) {
             var seed = parseInt(canvas.parentElement.querySelector('.stat-value').textContent, 10) || 1;
             var pts = seededPoints(seed, 14);
-            var color = canvas.dataset.color || '44,44,44';
-            var fill = canvas.dataset.fill || 'rgba(44,44,44,0.08)';
+            var color = canvas.dataset.color || '255,255,255';
+            var fill = canvas.dataset.fill || 'rgba(255,255,255,0.08)';
 
             var w = canvas.width = canvas.offsetWidth * 2;
             var h = canvas.height = 44 * 2;
@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (roadmap && roadmap.module_name) {
             moduleEl.textContent = roadmap.module_name;
             pct = Math.round(roadmap.progress || 0);
-            if (hintEl) hintEl.textContent = pct + '% of this module complete';
+            if (hintEl) hintEl.textContent = pct + '% of your roadmap complete';
         } else {
             moduleEl.textContent = 'No roadmap yet';
             if (hintEl) hintEl.textContent = 'Generate a roadmap to get started';
@@ -203,15 +203,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         var meta = {
-            lesson_complete: { icon: 'fa-book-open', color: 'rgba(139,157,195,0.15)', text: '#8B9DC3' },
-            exercise_done: { icon: 'fa-pen-fancy', color: 'rgba(122,158,126,0.15)', text: '#7A9E7E' },
-            mentor_query: { icon: 'fa-robot', color: 'rgba(199,91,59,0.12)', text: '#C75B3B' },
-            submission: { icon: 'fa-camera', color: 'rgba(212,160,23,0.14)', text: '#D4A017' },
-            roadmap_generated: { icon: 'fa-map', color: 'rgba(167,139,250,0.12)', text: '#A78BFA' }
+            lesson_complete: { icon: 'fa-book-open', color: 'rgba(255,255,255,0.08)', text: '#C9D4E8' },
+            exercise_done: { icon: 'fa-pen-fancy', color: 'rgba(255,255,255,0.08)', text: '#BFE3CB' },
+            mentor_query: { icon: 'fa-robot', color: 'rgba(255,255,255,0.08)', text: '#F0BFAE' },
+            submission: { icon: 'fa-camera', color: 'rgba(255,255,255,0.08)', text: '#F0D9A8' },
+            roadmap_generated: { icon: 'fa-map', color: 'rgba(255,255,255,0.08)', text: '#D3C6F5' }
         };
 
         container.innerHTML = activities.slice(0, 5).map(function(a) {
-            var m = meta[a.activity_type] || { icon: 'fa-circle', color: 'rgba(44,44,44,0.06)', text: '#8C7B6B' };
+            var m = meta[a.activity_type] || { icon: 'fa-circle', color: 'rgba(255,255,255,0.06)', text: 'rgba(255,255,255,0.5)' };
             return '<li class="dash-activity-item">' +
                 '<div class="dash-activity-icon" style="background:' + m.color + ';color:' + m.text + '">' +
                 '<i class="fas ' + m.icon + '"></i></div>' +

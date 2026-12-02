@@ -104,32 +104,48 @@ document.addEventListener('DOMContentLoaded', function() {
 
         var items = roadmapData.items;
         roadmapTimeline.innerHTML = items.map(function(module, idx) {
-            var statusBadge = module.status || 'locked';
-            var progressPct = Math.round(module.progress || 0);
+            var statusBadge = module.status || 'pending';
+            var statusLabel = statusBadge.replace(/_/g, ' ').replace(/\b\w/g, function(c) {
+                return c.toUpperCase();
+            });
+            var statusProgress = { completed: 100, in_progress: 50, pending: 0, locked: 0 };
+            var progressPct = Math.round(typeof module.progress === 'number' ? module.progress : (statusProgress[statusBadge] || 0));
             var isCollapsed = idx !== 0; // first module expanded by default
+            var title = module.module_title || module.title || module.name || ('Module ' + (idx + 1));
 
             return '<div class="roadmap-module ' + (statusBadge === 'completed' ? 'roadmap-module--completed' : '') + '" data-module-id="' + module.id + '">' +
-                '<div class="roadmap-module__header" data-toggle> ' +
-                '<span class="badge badge-' + statusBadge + '">' + UI.escapeHtml(statusBadge) + '</span>' +
-                '<h3>' + UI.escapeHtml(module.title || module.name || 'Module ' + (idx + 1)) + '</h3>' +
+                '<div class="roadmap-module__header" data-toggle role="button" tabindex="0" aria-expanded="' + (!isCollapsed) + '">' +
+                '<span class="badge badge-' + statusBadge + '">' + UI.escapeHtml(statusLabel) + '</span>' +
+                '<h3>' + UI.escapeHtml(title) + '</h3>' +
                 '<div class="progress-bar"><div class="progress-bar-fill" style="width:' + progressPct + '%"></div></div>' +
                 '<span class="roadmap-module__toggle">' + (isCollapsed ? '+' : '-') + '</span>' +
                 '</div>' +
                 '<div class="roadmap-module__lessons" style="display:' + (isCollapsed ? 'none' : 'block') + '">' +
                 renderLessons(module.lessons || []) +
+                (statusBadge !== 'completed'
+                    ? '<button class="btn btn-sm btn-mark-complete" data-item-id="' + module.id + '">Mark Module Complete</button>'
+                    : '') +
                 '</div>' +
                 '</div>';
         }).join('');
 
         // Toggle expand/collapse
         roadmapTimeline.querySelectorAll('.roadmap-module__header[data-toggle]').forEach(function(header) {
-            header.addEventListener('click', function() {
-                var lessonsEl = this.nextElementSibling;
-                if (lessonsEl) {
-                    var isVisible = lessonsEl.style.display !== 'none';
-                    lessonsEl.style.display = isVisible ? 'none' : 'block';
-                    var toggle = this.querySelector('.roadmap-module__toggle');
-                    if (toggle) toggle.textContent = isVisible ? '+' : '-';
+            function toggleModule() {
+                var lessonsEl = header.nextElementSibling;
+                if (!lessonsEl) return;
+                var isVisible = lessonsEl.style.display !== 'none';
+                lessonsEl.style.display = isVisible ? 'none' : 'block';
+                header.setAttribute('aria-expanded', String(isVisible ? 'false' : 'true'));
+                var toggle = header.querySelector('.roadmap-module__toggle');
+                if (toggle) toggle.textContent = isVisible ? '+' : '-';
+            }
+
+            header.addEventListener('click', toggleModule);
+            header.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleModule();
                 }
             });
         });
@@ -137,18 +153,18 @@ document.addEventListener('DOMContentLoaded', function() {
         // Mark complete buttons
         roadmapTimeline.querySelectorAll('.btn-mark-complete').forEach(function(btn) {
             btn.addEventListener('click', async function() {
-                var lessonId = parseInt(this.dataset.lessonId, 10);
-                if (!lessonId) return;
+                var itemId = parseInt(this.dataset.itemId, 10);
+                if (!itemId) return;
                 this.disabled = true;
                 this.textContent = 'Updating...';
                 try {
-                    await API.updateRoadmapItem(lessonId, { status: 'completed' });
-                    UI.showToast('Lesson marked as complete!', 'success');
+                    await API.updateRoadmapItem(itemId, { status: 'completed' });
+                    UI.showToast('Module marked as complete!', 'success');
                     loadRoadmap(); // reload entire roadmap
                 } catch (err) {
-                    UI.showToast('Failed to update lesson.', 'error');
+                    UI.showToast('Failed to update module.', 'error');
                     this.disabled = false;
-                    this.textContent = 'Mark Complete';
+                    this.textContent = 'Mark Module Complete';
                 }
             });
         });
@@ -159,12 +175,11 @@ document.addEventListener('DOMContentLoaded', function() {
             return '<p class="empty-state">No lessons in this module yet.</p>';
         }
         return '<ul class="lesson-list">' + lessons.map(function(lesson) {
-            var completedClass = lesson.status === 'completed' ? 'lesson--completed' : '';
-            return '<li class="lesson-item ' + completedClass + '">' +
-                '<span style="font-size:1.125rem;font-weight:600">' + UI.escapeHtml(lesson.title || 'Untitled Lesson') + '</span>' +
-                (lesson.status !== 'completed'
-                    ? '<button class="btn btn-sm btn-mark-complete" data-lesson-id="' + lesson.id + '">Mark Complete</button>'
-                    : '<span class="lesson-checkmark">&#10003;</span>') +
+            return '<li class="lesson-item">' +
+                '<span>' + UI.escapeHtml(lesson.title || 'Untitled Lesson') + '</span>' +
+                (lesson.estimated_minutes
+                    ? '<span class="lesson-item__minutes">' + lesson.estimated_minutes + ' min</span>'
+                    : '') +
                 '</li>';
         }).join('') + '</ul>';
     }

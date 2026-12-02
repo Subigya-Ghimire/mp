@@ -87,15 +87,15 @@ document.addEventListener('DOMContentLoaded', function() {
         // Display info (header)
         if (profileUsername) profileUsername.textContent = profile.username || 'Unknown';
         if (memberSince) {
-            memberSince.textContent = profile.created_at
-                ? UI.formatDate(profile.created_at)
-                : '';
+            var joined = profile.joined_at || profile.created_at;
+            memberSince.textContent = joined ? UI.formatDate(joined) : '';
         }
 
         // Form fields
         if (displayUsername) displayUsername.value = profile.username || '';
         if (profileEmail) profileEmail.value = profile.email || '';
-        if (profileGoals) profileGoals.value = profile.bio || '';
+        if (profileGoals) profileGoals.value = profile.artistic_goals || '';
+        if (profileSkillLevel) profileSkillLevel.value = profile.skill_level || 'beginner';
 
         // Interests
         selectedInterests = profile.interests || [];
@@ -157,7 +157,8 @@ document.addEventListener('DOMContentLoaded', function() {
             var data = {
                 username: displayUsername?.value || '',
                 email: profileEmail?.value || '',
-                bio: profileGoals?.value || '',
+                skill_level: profileSkillLevel?.value || 'beginner',
+                artistic_goals: profileGoals?.value || '',
                 interests: selectedInterests
             };
 

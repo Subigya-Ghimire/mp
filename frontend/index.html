@@ -1,249 +1,256 @@
 <!DOCTYPE html>
-<html lang="en" data-scroll="0">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Master the Art of Drawing with AI - Personalized learning paths, AI mentorship, and interactive exercises.">
+    <meta name="description" content="Atelier — Master the art of drawing with personalized paths, an AI mentor and an interactive drawing lab.">
+    <meta name="theme-color" content="#05050A">
     <title>Atelier — Master Art with AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@200;300;400;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,200;0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body class="landing-light" style="cursor: none; background: #FFFFFF; color: #1A1A1A;">
+<body class="landing-dark">
 
-    <!-- Custom Cursor - Pencil -->
-    <div class="custom-cursor" id="customCursor">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Graphite tip (pointing down-right, tip at 0,0) -->
-            <path d="M0 0L6 4L4 6L0 0Z" fill="#222222"/>
-            <path d="M0 0L4 6L8 8L6 4L0 0Z" fill="#444444"/>
-            <!-- Wood -->
-            <path d="M6 4L8 8L12 10L10 6L6 4Z" fill="#D4C4A8"/>
-            <!-- Body -->
-            <path d="M10 6L12 10L28 8L24 4L10 6Z" fill="white" stroke="#DDDDDD" stroke-width="0.3"/>
-            <path d="M10 6L24 4L22 2L8 4L10 6Z" fill="#F0F0F0" stroke="#DDDDDD" stroke-width="0.3"/>
-            <!-- Ferrule -->
-            <path d="M24 4L28 8L30 6L26 2L24 4Z" fill="#888888"/>
-            <!-- Eraser -->
-            <path d="M26 2L30 6L32 4L28 0L26 2Z" fill="#A0A0A0"/>
-        </svg>
+    <!-- ===== PRELOADER ===== -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-inner">
+            <span class="preloader-mark">ATELIER</span>
+            <div class="preloader-track"><span id="preloadFill"></span></div>
+            <div class="preloader-meta">
+                <span class="mono">ENTERING THE STUDIO</span>
+                <span class="mono" id="preloadPct">00</span>
+            </div>
+        </div>
     </div>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-landing" style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom-color: rgba(0, 0, 0, 0.05);">
-        <div class="container nav-container">
-            <a href="index.html" class="nav-brand" style="color: #1A1A1A;">
-                <span class="brand-icon"><i class="fas fa-paint-brush"></i></span> Atelier
+    <!-- ===== CURSOR (desktop only) ===== -->
+    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+    <!-- ===== ATMOSPHERE ===== -->
+    <div class="fx-grain" aria-hidden="true"></div>
+    <div class="fx-vignette" aria-hidden="true"></div>
+
+    <!-- ===== NAV ===== -->
+    <nav class="nav-lusion" id="navLusion">
+        <a href="index.html" class="nav-wordmark">ATELIER<span>.</span></a>
+        <div class="nav-lusion-links">
+            <a href="#vision">Approach</a>
+            <a href="#features">Studio</a>
+            <a href="pages/login.html">Sign in</a>
+            <a href="pages/register.html" class="nav-pill">
+                <span>Enter</span>
+                <i class="fas fa-arrow-right"></i>
             </a>
-            <div class="landing-nav-links">
-                <a href="index.html" class="nav-link active" style="color: #1A1A1A;">Home</a>
-                <a href="#features" class="nav-link" style="color: #888888;">Features</a>
-                <a href="pages/login.html" class="nav-link" style="color: #888888;">Sign In</a>
-                <a href="pages/register.html" class="btn btn-sm btn-arrow-group" style="background: #000000; color: #fff;">
-                    Get Started <span class="btn-arrow">→</span>
-                </a>
-            </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="hero-trionn section-pin" id="heroSection">
+    <!-- ===== HERO ===== -->
+    <section class="hero-lusion" id="hero">
         <canvas id="hero-canvas"></canvas>
-        <div class="hero-content">
-            <p class="hero-label" id="heroLabel" style="color: #999999;">AI-Powered Art Education</p>
-            <h1 class="hero-title" id="heroTitle" style="color: #1A1A1A;">
+        <div class="hero-lusion-grid" aria-hidden="true"></div>
+
+        <div class="hero-lusion-inner">
+            <p class="hero-eyebrow">
+                <span class="pulse-dot"></span>
+                AI-Powered Art Education
+            </p>
+
+            <h1 class="hero-lusion-title" id="heroTitle">
                 <span class="line"><span>Master the</span></span>
-                <span class="line"><span style="background: linear-gradient(135deg, #000000, #666666); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Art of Drawing</span></span>
+                <span class="line"><em>Art of Drawing</em></span>
             </h1>
-            <p class="hero-subtitle" id="heroSubtitle" style="color: #888888;">Personalized learning paths, AI mentorship, and interactive exercises — everything you need to transform into the artist you've always wanted to be.</p>
-            <div class="hero-actions" id="heroCta">
-                <a href="pages/register.html" class="btn btn-lg btn-arrow-group" style="background: #000000; color: #fff; box-shadow: 0 4px 15px rgba(199, 91, 59, 0.3);">
-                    Start Learning <span class="btn-arrow">→</span>
+
+            <p class="hero-lusion-sub" id="heroSub">
+                Personalized learning paths, an AI mentor, and an interactive drawing lab —
+                everything you need to become the artist you want to be.
+            </p>
+
+            <div class="hero-lusion-actions" id="heroCta">
+                <a href="pages/register.html" class="btn-lusion-primary" data-magnetic>
+                    Begin your practice <i class="fas fa-arrow-right"></i>
                 </a>
-                <a href="#features" class="btn btn-lg btn-arrow-group btn-arrow-left" style="background: #fff; color: #1A1A1A; border: 1px solid rgba(0, 0, 0, 0.08);">
-                    <span class="btn-arrow">→</span> Explore
-                </a>
+                <a href="#features" class="btn-lusion-ghost">Explore the studio</a>
             </div>
         </div>
-        <div class="scroll-indicator">
-            <span>Scroll</span>
-            <div class="scroll-line"></div>
+
+        <div class="hero-lusion-foot">
+            <span class="mono">SCROLL TO EXPLORE</span>
+            <span class="hero-scroll-line"></span>
+            <span class="mono" id="heroReadout">X 000 · Y 000</span>
         </div>
     </section>
 
-    <!-- Marquee Stats -->
-    <div class="marquee-trionn section-pin" style="border-top: 1px solid var(--border-color-light); border-bottom: 1px solid var(--border-color-light);">
+    <!-- ===== MARQUEE ===== -->
+    <div class="marquee-lusion">
         <div class="marquee-track" id="marqueeTrack">
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">1000+</span>&nbsp;Students</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">50+</span>&nbsp;Lessons</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">500+</span>&nbsp;Exercises</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">98%</span>&nbsp;Satisfaction</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <!-- Duplicate for seamless loop -->
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">1000+</span>&nbsp;Students</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">50+</span>&nbsp;Lessons</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">500+</span>&nbsp;Exercises</div>
-            <span class="marquee-divider" style="background: #000000;"></span>
-            <div class="marquee-item"><span style="color: #000000; font-family: 'JetBrains Mono', monospace;">98%</span>&nbsp;Satisfaction</div>
-            <span class="marquee-divider"></span>
+            <div class="marquee-item"><span>1000+</span>Students</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>50+</span>Lessons</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>500+</span>Exercises</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>98%</span>Satisfaction</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>1000+</span>Students</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>50+</span>Lessons</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>500+</span>Exercises</div>
+            <span class="marquee-dot"></span>
+            <div class="marquee-item"><span>98%</span>Satisfaction</div>
+            <span class="marquee-dot"></span>
         </div>
     </div>
 
-    <!-- Vision Section -->
-    <section class="vision-trionn section-pin" id="visionSection" style="padding: var(--space-3xl) 0;">
+    <!-- ===== APPROACH / VISION ===== -->
+    <section class="section-lusion vision-lusion" id="vision">
         <div class="container">
-            <div class="vision-large-title" id="visionTitle">
+            <p class="section-eyebrow reveal-up">The Approach</p>
+            <div class="vision-lusion-title" id="visionTitle">
                 <span class="line"><span>Learn.</span></span>
-                <span class="line"><span style="color: #000000;">Create.</span></span>
+                <span class="line"><span>Create.</span></span>
                 <span class="line"><span>Grow.</span></span>
             </div>
-            <div class="vision-text" id="visionText">
+            <div class="vision-lusion-text reveal-up">
                 <p>Three principles guide everything we build. Personalized learning paths adapt to your unique pace and goals. Expert AI mentorship provides instant feedback on your work. And clear progress tracking shows you exactly how far you've come.</p>
             </div>
         </div>
     </section>
 
-    <div class="stripe-divider"></div>
+    <div class="divider-lusion"></div>
 
-    <!-- Features Section -->
-    <section id="features" class="section-pin" style="padding: var(--space-3xl) 0;">
+    <!-- ===== FEATURES ===== -->
+    <section class="section-lusion" id="features">
         <div class="container">
-            <div style="margin-bottom: var(--space-2xl);" id="featuresHeader">
-                <p style="font-size: var(--font-size-xs); color: #8C7B6B; letter-spacing: 3px; text-transform: uppercase; margin-bottom: var(--space-sm); font-weight: 500;">Why Atelier</p>
-                <h2 style="font-size: clamp(2rem, 4vw, var(--font-size-4xl)); font-weight: 400; font-family: var(--font-family-display); color: #2C2420;">Everything you need to<br><span style="color: #000000;">accelerate your art journey</span></h2>
+            <div class="section-head reveal-up">
+                <p class="section-eyebrow">Why Atelier</p>
+                <h2 class="section-title-lusion">Everything you need to<br><em>accelerate your art journey</em></h2>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-md);">
-                <div class="feature-card-trionn" data-tilt-card>
-                    <span class="feature-number">01</span>
-                    <div class="feature-icon-wrapper"><i class="fas fa-robot"></i></div>
+
+            <div class="feature-grid-lusion">
+                <article class="feature-card-lusion reveal-up">
+                    <span class="feature-index">01</span>
+                    <div class="feature-glyph"><i class="fas fa-robot"></i></div>
                     <h3>AI Art Mentor</h3>
                     <p>Get instant, personalized guidance from our AI tutor powered by Retrieval-Augmented Generation. Ask questions, get feedback, and learn at your own pace.</p>
-                </div>
-                <div class="feature-card-trionn" data-tilt-card>
-                    <span class="feature-number">02</span>
-                    <div class="feature-icon-wrapper"><i class="fas fa-map-signs"></i></div>
+                </article>
+
+                <article class="feature-card-lusion reveal-up">
+                    <span class="feature-index">02</span>
+                    <div class="feature-glyph"><i class="fas fa-map-signs"></i></div>
                     <h3>Structured Roadmaps</h3>
                     <p>Follow a personalized learning path tailored to your skill level and artistic goals. Progress from basics to advanced techniques with confidence.</p>
-                </div>
-                <div class="feature-card-trionn" data-tilt-card>
-                    <span class="feature-number">03</span>
-                    <div class="feature-icon-wrapper"><i class="fas fa-palette"></i></div>
+                </article>
+
+                <article class="feature-card-lusion reveal-up">
+                    <span class="feature-index">03</span>
+                    <div class="feature-glyph"><i class="fas fa-palette"></i></div>
                     <h3>Interactive Drawing Lab</h3>
                     <p>Watch step-by-step animations, practice with digital tools, capture your artwork, and get AI-powered evaluation of your creations.</p>
-                </div>
+                </article>
             </div>
         </div>
     </section>
 
-    <div class="stripe-divider"></div>
+    <div class="divider-lusion"></div>
 
-    <!-- How It Works -->
-    <section class="section-pin" style="padding: var(--space-3xl) 0;">
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="section-lusion">
         <div class="container">
-            <div style="margin-bottom: var(--space-2xl);" id="stepsHeader">
-                <p style="font-size: var(--font-size-xs); color: #8C7B6B; letter-spacing: 3px; text-transform: uppercase; margin-bottom: var(--space-sm); font-weight: 500;">How It Works</p>
-                <h2 style="font-size: clamp(2rem, 4vw, var(--font-size-4xl)); font-weight: 400; font-family: var(--font-family-display); color: #2C2420;">Three steps to start your<br><span style="color: #000000;">artistic journey</span></h2>
+            <div class="section-head reveal-up">
+                <p class="section-eyebrow">How It Works</p>
+                <h2 class="section-title-lusion">Three steps to start your<br><em>artistic journey</em></h2>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg);">
-                <div class="step-trionn">
-                    <div class="step-number">01</div>
+
+            <div class="step-grid-lusion">
+                <div class="step-lusion reveal-up">
+                    <div class="step-index">01</div>
                     <h3>Create Your Profile</h3>
                     <p>Tell us your skill level and interests. Our AI uses this to build your personalized learning foundation.</p>
                 </div>
-                <div class="step-trionn">
-                    <div class="step-number">02</div>
+                <div class="step-lusion reveal-up">
+                    <div class="step-index">02</div>
                     <h3>Get Your Roadmap</h3>
                     <p>Receive a tailored learning path from beginner to advanced, with clear milestones and achievable goals.</p>
                 </div>
-                <div class="step-trionn">
-                    <div class="step-number">03</div>
-                    <h3>Learn & Grow</h3>
+                <div class="step-lusion reveal-up">
+                    <div class="step-index">03</div>
+                    <h3>Learn &amp; Grow</h3>
                     <p>Follow your path with AI guidance, hands-on practice, and detailed tracking of your progress.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <div class="stripe-divider"></div>
+    <div class="divider-lusion"></div>
 
-    <!-- Testimonials -->
-    <section class="section-pin" style="padding: var(--space-3xl) 0;">
+    <!-- ===== TESTIMONIALS ===== -->
+    <section class="section-lusion">
         <div class="container">
-            <div style="margin-bottom: var(--space-2xl);" id="testimonialsHeader">
-                <p style="font-size: var(--font-size-xs); color: #8C7B6B; letter-spacing: 3px; text-transform: uppercase; margin-bottom: var(--space-sm); font-weight: 500;">Testimonials</p>
-                <h2 style="font-size: clamp(2rem, 4vw, var(--font-size-4xl)); font-weight: 400; font-family: var(--font-family-display); color: #2C2420;">What <span style="color: #000000;">artists say</span></h2>
+            <div class="section-head reveal-up">
+                <p class="section-eyebrow">Testimonials</p>
+                <h2 class="section-title-lusion">What <em>artists say</em></h2>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-md);">
-                <div class="testimonial-trionn glass-card">
-                    <div class="testimonial-quote">"</div>
-                    <p class="testimonial-text">"Atelier completely changed how I approach drawing. The AI mentor gives feedback that actually makes sense. I've improved more in 3 months than in 2 years on my own."</p>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar">SK</div>
-                        <div>
-                            <div class="author-name">Sarah Kim</div>
-                            <div class="author-role">Intermediate Artist</div>
-                        </div>
+
+            <div class="testimonial-grid-lusion">
+                <article class="testimonial-lusion reveal-up">
+                    <span class="testimonial-mark">&ldquo;</span>
+                    <p class="testimonial-body">Atelier completely changed how I approach drawing. The AI mentor gives feedback that actually makes sense. I've improved more in 3 months than in 2 years on my own.</p>
+                    <div class="testimonial-who">
+                        <span class="testimonial-avatar">SK</span>
+                        <span class="testimonial-name">Sarah Kim<em>Intermediate Artist</em></span>
                     </div>
-                </div>
-                <div class="testimonial-trionn glass-card">
-                    <div class="testimonial-quote">"</div>
-                    <p class="testimonial-text">"As a complete beginner, I was intimidated to start learning art. The structured roadmap made it feel achievable. The step-by-step animations are incredible."</p>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar">MJ</div>
-                        <div>
-                            <div class="author-name">Marcus Johnson</div>
-                            <div class="author-role">Beginner Artist</div>
-                        </div>
+                </article>
+
+                <article class="testimonial-lusion reveal-up">
+                    <span class="testimonial-mark">&ldquo;</span>
+                    <p class="testimonial-body">As a complete beginner, I was intimidated to start learning art. The structured roadmap made it feel achievable. The step-by-step animations are incredible.</p>
+                    <div class="testimonial-who">
+                        <span class="testimonial-avatar">MJ</span>
+                        <span class="testimonial-name">Marcus Johnson<em>Beginner Artist</em></span>
                     </div>
-                </div>
-                <div class="testimonial-trionn glass-card">
-                    <div class="testimonial-quote">"</div>
-                    <p class="testimonial-text">"The AI evaluation of my drawings is incredibly detailed. It doesn't just tell me what's wrong — it shows me how to fix it. This is the platform I've been waiting for."</p>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar">EL</div>
-                        <div>
-                            <div class="author-name">Elena Liu</div>
-                            <div class="author-role">Advanced Artist</div>
-                        </div>
+                </article>
+
+                <article class="testimonial-lusion reveal-up">
+                    <span class="testimonial-mark">&ldquo;</span>
+                    <p class="testimonial-body">The AI evaluation of my drawings is incredibly detailed. It doesn't just tell me what's wrong — it shows me how to fix it. This is the platform I've been waiting for.</p>
+                    <div class="testimonial-who">
+                        <span class="testimonial-avatar">EL</span>
+                        <span class="testimonial-name">Elena Liu<em>Advanced Artist</em></span>
                     </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
 
-    <div class="stripe-divider"></div>
-
-    <!-- CTA Section -->
-    <section class="cta-trionn section-pin">
+    <!-- ===== CTA ===== -->
+    <section class="cta-lusion">
+        <div class="cta-lusion-glow" aria-hidden="true"></div>
         <div class="container">
-            <h2 style="color: #2C2420;">Ready to start your<br><span style="color: #000000;">artistic journey</span>?</h2>
-            <p style="color: #8C7B6B;">Join thousands of artists learning with AI-powered guidance. No credit card required.</p>
-            <div class="hero-actions">
-                <a href="pages/register.html" class="btn btn-lg btn-arrow-group" style="background: #000000; color: #fff; box-shadow: 0 4px 15px rgba(199, 91, 59, 0.3);">
-                    Start Learning Free <span class="btn-arrow">→</span>
-                </a>
-                <a href="#features" class="btn btn-lg btn-arrow-group btn-arrow-left" style="background: #fff; color: #2C2420; border: 1px solid #E5DDD3;">
-                    <span class="btn-arrow">→</span> Learn More
-                </a>
-            </div>
+            <p class="section-eyebrow">No credit card required</p>
+            <h2 class="cta-lusion-title">Ready to start your<br><em>artistic journey</em>?</h2>
+            <p class="cta-lusion-sub">Join thousands of artists learning with AI-powered guidance.</p>
+            <a href="pages/register.html" class="btn-lusion-primary btn-lusion-lg" data-magnetic>
+                Start Learning Free <i class="fas fa-arrow-right"></i>
+            </a>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer-trionn">
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer-lusion">
         <div class="container">
-            <div class="footer-grid">
+            <div class="footer-lusion-grid">
                 <div>
-                    <div class="footer-brand" style="display: flex; align-items: center; gap: var(--space-sm);">
-                        Atelier
-                    </div>
+                    <div class="footer-wordmark">ATELIER<span>.</span></div>
                     <p class="footer-desc">Empowering artists worldwide with AI-powered learning. Master the art of drawing with personalized mentorship.</p>
                     <div class="footer-social">
                         <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
@@ -280,736 +287,386 @@
                     </ul>
                 </div>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Atelier. Made with <i class="fas fa-heart" style="color: #000000;"></i> for artists everywhere.</p>
+            <div class="footer-lusion-bottom">
+                <span class="mono">&copy; 2026 Atelier — All rights reserved</span>
+                <span class="mono">Crafted for artists</span>
             </div>
         </div>
     </footer>
 
     <!-- ===== SCRIPTS ===== -->
-    <!-- (All JS is inline below) -->
-
-    <!-- Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-    <!-- GSAP + ScrollTrigger -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-    <!-- Lenis Smooth Scroll -->
     <script src="https://unpkg.com/lenis@1.1.5/dist/lenis.min.js"></script>
 
     <script>
-    // ============================================
-    // 1. LENIS SMOOTH SCROLL
-    // ============================================
-    const lenis = new Lenis({
-        duration: 1.2,
-        easing: function(t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
-        orientation: 'vertical',
-        smoothWheel: true,
-    });
-    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-    requestAnimationFrame(raf);
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(function(time) { lenis.raf(time * 1000); });
-    gsap.ticker.lagSmoothing(0);
+    (function () {
+        'use strict';
 
-    // ============================================
-    // 2. THREE.JS — GLOWING PARTICLE FIELD
-    // ============================================
-    (function() {
-        const canvas = document.getElementById('hero-canvas');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // World group — everything inside rotates slowly as a whole
-        const world = new THREE.Group();
-        scene.add(world);
-
-        // ---- Central glowing icosahedron ----
-        const geo = new THREE.IcosahedronGeometry(1.1, 1);
-        const mat = new THREE.MeshPhongMaterial({
-            color: 0x000000,
-            emissive: 0x222222,
-            emissiveIntensity: 0.15,
-            transparent: true,
-            opacity: 0.5,
-            shininess: 60,
-            specular: 0x666666,
+        /* ------------------------------------------------------------
+           1. SMOOTH SCROLL
+        ------------------------------------------------------------ */
+        var lenis = new Lenis({
+            duration: 1.15,
+            easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+            smoothWheel: true
         });
-        const mesh = new THREE.Mesh(geo, mat);
-        world.add(mesh);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
 
-        // Nested inner wireframe (counter-rotates)
-        const innerWireMat = new THREE.MeshBasicMaterial({
-            color: 0x777777,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.06,
+        // Smooth in-page anchors
+        document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                var id = this.getAttribute('href');
+                if (!id || id === '#') return;
+                var target = document.querySelector(id);
+                if (!target) return;
+                e.preventDefault();
+                lenis.scrollTo(target, { offset: -60, duration: 1.4 });
+            });
         });
-        const innerWire = new THREE.Mesh(geo.clone(), innerWireMat);
-        innerWire.scale.set(0.7, 0.7, 0.7);
-        world.add(innerWire);
 
-        // Outer wireframe overlay
-        const wireMat = new THREE.MeshBasicMaterial({
-            color: 0x999999,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.1,
-        });
-        const wire = new THREE.Mesh(geo.clone(), wireMat);
-        wire.scale.set(1.15, 1.15, 1.15);
-        world.add(wire);
+        /* ------------------------------------------------------------
+           2. HERO SCENE — single sculpture in a dark void
+        ------------------------------------------------------------ */
+        var hero = document.getElementById('hero');
+        var canvas = document.getElementById('hero-canvas');
+        var scene, camera, renderer, sculpture, knotMat, keyLight, rimLight, warmLight;
+        var baseX = 2.35, baseY = 0.05, baseScale = 1;
+        var particles, particleGeo;
+        var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+        var scrollEase = 0, scrollTarget = 0;
+        var clockStart = performance.now();
 
-        // Inner glow sphere
-        const glowGeo = new THREE.SphereGeometry(0.6, 32, 32);
-        const glowMat = new THREE.MeshBasicMaterial({
-            color: 0xFFFFFF,
-            transparent: true,
-            opacity: 0.1,
-        });
-        const glowSphere = new THREE.Mesh(glowGeo, glowMat);
-        world.add(glowSphere);
+        function initScene() {
+            if (!canvas || typeof THREE === 'undefined') return;
 
-        // ---- Torus rings (Saturn-style, tilted planes) ----
-        const ringMat = new THREE.MeshBasicMaterial({
-            color: 0x888888,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.12,
-        });
-        const rings = [];
-        for (let i = 0; i < 3; i++) {
-            const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(1.6 + i * 0.25, 0.02, 8, 48),
-                ringMat
-            );
-            ring.rotation.x = Math.PI / 2.2 + i * 0.5;
-            ring.rotation.y = i * 0.7;
-            world.add(ring);
-            rings.push(ring);
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x05050A, 0.055);
+
+            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+            camera.position.set(0, 0, 6.4);
+
+            sculpture = new THREE.Group();
+            scene.add(sculpture);
+            layoutScene();
+
+            // --- Focal object: dark polished torus knot ---
+            var geo = new THREE.TorusKnotGeometry(1.32, 0.34, 320, 42, 2, 3);
+            knotMat = new THREE.MeshPhongMaterial({
+                color: 0x0B0B11,
+                emissive: 0x050509,
+                emissiveIntensity: 0.6,
+                specular: 0xFFFFFF,
+                shininess: 180
+            });
+            var knot = new THREE.Mesh(geo, knotMat);
+            sculpture.add(knot);
+
+            // --- Faint technical shell ---
+            var shellMat = new THREE.MeshBasicMaterial({
+                color: 0x9FB6FF, wireframe: true, transparent: true, opacity: 0.045
+            });
+            var shell = new THREE.Mesh(geo.clone(), shellMat);
+            shell.scale.setScalar(1.055);
+            sculpture.add(shell);
+
+            // --- Orbit trace ---
+            var ringMat = new THREE.MeshBasicMaterial({
+                color: 0x7AC8FF, transparent: true, opacity: 0.18,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            var ring = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.006, 8, 220), ringMat);
+            ring.rotation.x = Math.PI * 0.42;
+            ring.rotation.y = -0.25;
+            sculpture.add(ring);
+
+            var ring2 = ring.clone();
+            ring2.material = ringMat.clone();
+            ring2.material.color.setHex(0xFF5E9C);
+            ring2.material.opacity = 0.12;
+            ring2.rotation.x = Math.PI * 0.58;
+            ring2.rotation.y = 0.4;
+            ring2.scale.setScalar(0.82);
+            sculpture.add(ring2);
+
+            // --- Lighting: cool key + warm rim ---
+            scene.add(new THREE.AmbientLight(0x1A2333, 1.1));
+
+            keyLight = new THREE.PointLight(0x78D8FF, 2.4, 40);
+            keyLight.position.set(4.5, 3.2, 5);
+            scene.add(keyLight);
+
+            rimLight = new THREE.PointLight(0xFF4F9D, 2.0, 40);
+            rimLight.position.set(-5, -2.5, -2);
+            scene.add(rimLight);
+
+            warmLight = new THREE.PointLight(0xFFC38A, 1.1, 40);
+            warmLight.position.set(0, 6, 3);
+            scene.add(warmLight);
+
+            var white = new THREE.DirectionalLight(0xFFFFFF, 0.7);
+            white.position.set(-2, 4, 4);
+            scene.add(white);
+
+            // --- Dust ---
+            var N = 900;
+            var pos = new Float32Array(N * 3);
+            for (var i = 0; i < N; i++) {
+                var r = 3 + Math.random() * 8;
+                var th = Math.random() * Math.PI * 2;
+                var ph = Math.acos(2 * Math.random() - 1);
+                pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+                pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+                pos[i * 3 + 2] = r * Math.cos(ph);
+            }
+            particleGeo = new THREE.BufferGeometry();
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({
+                color: 0x8FA8D6, size: 0.016, transparent: true, opacity: 0.55,
+                blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+            }));
+            scene.add(particles);
         }
 
-        // ---- Orbiting octahedron ----
-        const octMat = new THREE.MeshPhongMaterial({
-            color: 0x666666,
-            emissive: 0x444444,
-            emissiveIntensity: 0.1,
-            transparent: true,
-            opacity: 0.4,
-            shininess: 40,
-        });
-        const octMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), octMat);
-        world.add(octMesh);
-
-        // ---- Orbiting dodecahedron (tilted plane) ----
-        const dodMat = new THREE.MeshPhongMaterial({
-            color: 0x777777,
-            emissive: 0x333333,
-            emissiveIntensity: 0.1,
-            transparent: true,
-            opacity: 0.35,
-            wireframe: true,
-        });
-        const dodMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), dodMat);
-        world.add(dodMesh);
-
-        // ---- Counter-orbiting tetrahedron ----
-        const tetMat = new THREE.MeshPhongMaterial({
-            color: 0x999999,
-            emissive: 0x555555,
-            emissiveIntensity: 0.08,
-            transparent: true,
-            opacity: 0.3,
-            wireframe: true,
-        });
-        const tetMesh = new THREE.Mesh(new THREE.TetrahedronGeometry(0.4, 0), tetMat);
-        world.add(tetMesh);
-
-        // ---- Torus knot (floating) ----
-        const torusMat = new THREE.MeshPhongMaterial({
-            color: 0x999999,
-            emissive: 0x555555,
-            emissiveIntensity: 0.08,
-            transparent: true,
-            opacity: 0.35,
-            wireframe: true,
-        });
-        const torusMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(0.5, 0.2, 64, 8, 2, 3), torusMat);
-        torusMesh.position.set(-2.0, -0.8, 0);
-        world.add(torusMesh);
-
-        // ---- Small cube ----
-        const cubeMat = new THREE.MeshPhongMaterial({
-            color: 0x777777,
-            emissive: 0x333333,
-            emissiveIntensity: 0.1,
-            transparent: true,
-            opacity: 0.3,
-            wireframe: true,
-        });
-        const cubeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), cubeMat);
-        world.add(cubeMesh);
-
-        // ---- Floating mini-shape cloud ----
-        const miniGeos = [
-            new THREE.TetrahedronGeometry(0.15, 0),
-            new THREE.OctahedronGeometry(0.14, 0),
-            new THREE.BoxGeometry(0.18, 0.18, 0.18),
-        ];
-        const miniMat = new THREE.MeshBasicMaterial({
-            color: 0x888888,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.25,
-        });
-        const minis = [];
-        for (let i = 0; i < 15; i++) {
-            const m = new THREE.Mesh(miniGeos[i % 3], miniMat);
-            const a = Math.random() * Math.PI * 2;
-            const b = Math.acos(2 * Math.random() - 1);
-            const r = 2.8 + Math.random() * 2.2;
-            m.position.set(r * Math.sin(b) * Math.cos(a), r * Math.sin(b) * Math.sin(a), r * Math.cos(b));
-            m.userData = { phase: Math.random() * Math.PI * 2, speed: 0.3 + Math.random() * 0.5, baseY: m.position.y };
-            world.add(m);
-            minis.push(m);
+        function layoutScene() {
+            var aspect = window.innerWidth / window.innerHeight;
+            if (aspect < 0.85) {
+                baseX = 0.15; baseY = 1.25; baseScale = 0.6;
+            } else if (aspect < 1.25) {
+                baseX = 1.2; baseY = 0.4; baseScale = 0.8;
+            } else {
+                baseX = 2.35; baseY = 0.05; baseScale = 1;
+            }
+            if (sculpture) {
+                sculpture.position.set(baseX, baseY, 0);
+                sculpture.scale.setScalar(baseScale);
+            }
         }
 
-        // ---- Golden spiral chain ----
-        const spiralMat = new THREE.MeshBasicMaterial({
-            color: 0x777777,
-            transparent: true,
-            opacity: 0.3,
-        });
-        const spiral = [];
-        for (let i = 0; i < 10; i++) {
-            const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), spiralMat);
-            spiral.push(s);
-            world.add(s);
-        }
-
-        // ---- Particle field (twinkling dust) ----
-        const particleCount = 1500;
-        const positions = new Float32Array(particleCount * 3);
-        for (let i = 0; i < particleCount; i++) {
-            const radius = 2.5 + Math.random() * 3.5;
-            const theta = Math.random() * Math.PI * 2;
-            const phi = Math.acos(2 * Math.random() - 1);
-            positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-            positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-            positions[i * 3 + 2] = radius * Math.cos(phi);
-        }
-        const particleGeo = new THREE.BufferGeometry();
-        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const particleMat = new THREE.PointsMaterial({
-            color: 0x666666,
-            size: 0.03,
-            transparent: true,
-            opacity: 0.25,
-            blending: THREE.AdditiveBlending,
-            sizeAttenuation: true,
-        });
-        const particles = new THREE.Points(particleGeo, particleMat);
-        world.add(particles);
-
-        // ---- Inner particle ring ----
-        const innerCount = 500;
-        const innerPos = new Float32Array(innerCount * 3);
-        for (let i = 0; i < innerCount; i++) {
-            const angle = (i / innerCount) * Math.PI * 2;
-            const r = 1.8 + Math.random() * 0.3;
-            innerPos[i * 3] = Math.cos(angle) * r;
-            innerPos[i * 3 + 1] = Math.sin(angle * 2) * r * 0.3;
-            innerPos[i * 3 + 2] = Math.sin(angle) * r;
-        }
-        const innerGeo = new THREE.BufferGeometry();
-        innerGeo.setAttribute('position', new THREE.BufferAttribute(innerPos, 3));
-        const innerMat = new THREE.PointsMaterial({
-            color: 0x888888,
-            size: 0.02,
-            transparent: true,
-            opacity: 0.35,
-            blending: THREE.AdditiveBlending,
-            sizeAttenuation: true,
-        });
-        const innerRing = new THREE.Points(innerGeo, innerMat);
-        world.add(innerRing);
-
-        // ---- Lighting ----
-        const ambient = new THREE.AmbientLight(0x333333, 0.5);
-        scene.add(ambient);
-        const light1 = new THREE.DirectionalLight(0xE0E0E0, 2);
-        light1.position.set(5, 10, 7);
-        scene.add(light1);
-        const light2 = new THREE.DirectionalLight(0xFFFFFF, 0.5);
-        light2.position.set(-5, -5, -5);
-        scene.add(light2);
-
-        camera.position.z = 5;
-
-        // ---- Smooth mouse parallax (pointer + touch) ----
-        let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
         function onPointerMove(x, y) {
-            targetX = (x / window.innerWidth - 0.5) * 2;
-            targetY = (y / window.innerHeight - 0.5) * 2;
+            pointer.tx = (x / window.innerWidth - 0.5) * 2;
+            pointer.ty = (y / window.innerHeight - 0.5) * 2;
+            var readout = document.getElementById('heroReadout');
+            if (readout) {
+                readout.textContent = 'X ' + pad(x) + ' · Y ' + pad(y);
+            }
         }
-        document.addEventListener('mousemove', function(e) { onPointerMove(e.clientX, e.clientY); }, { passive: true });
-        document.addEventListener('touchmove', function(e) {
+        function pad(n) { return ('00' + Math.round(n)).slice(-3); }
+
+        document.addEventListener('mousemove', function (e) { onPointerMove(e.clientX, e.clientY); }, { passive: true });
+        document.addEventListener('touchmove', function (e) {
             if (e.touches.length) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
-        // ---- Cursor trail sparkles ----
-        const TRAIL_MAX = 40;
-        const trailPos = new Float32Array(TRAIL_MAX * 3);
-        const trailLife = new Float32Array(TRAIL_MAX);
-        const trailGeo = new THREE.BufferGeometry();
-        trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-        const trailMat = new THREE.PointsMaterial({
-            color: 0x444444,
-            size: 0.045,
-            transparent: true,
-            opacity: 0,
-            blending: THREE.AdditiveBlending,
-            sizeAttenuation: true,
-        });
-        const trail = new THREE.Points(trailGeo, trailMat);
-        trail.frustumCulled = false;
-        scene.add(trail);
-        let trailIndex = 0, trailTick = 0;
-
-        function screenToWorld(nx, ny, zDist) {
-            const v = new THREE.Vector3(nx, ny, 0.5).unproject(camera);
-            const dir = v.sub(camera.position).normalize();
-            const dist = (zDist - camera.position.z) / dir.z;
-            return camera.position.clone().add(dir.multiplyScalar(dist));
-        }
-        function addTrailSparkle(nx, ny) {
-            const p = screenToWorld(nx, ny, 0);
-            trailPos[trailIndex * 3] = p.x;
-            trailPos[trailIndex * 3 + 1] = p.y;
-            trailPos[trailIndex * 3 + 2] = p.z;
-            trailLife[trailIndex] = 1;
-            trailIndex = (trailIndex + 1) % TRAIL_MAX;
-            trailGeo.attributes.position.needsUpdate = true;
-        }
-        document.addEventListener('mousemove', function(e) {
-            trailTick += 1;
-            if (trailTick % 2 !== 0) return;
-            const nx = (e.clientX / window.innerWidth) * 2 - 1;
-            const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-            addTrailSparkle(nx, ny);
-        }, { passive: true });
-
-        // ---- Click burst ----
-        const BURST_MAX = 60;
-        const burstPos = new Float32Array(BURST_MAX * 3);
-        const burstVel = new Float32Array(BURST_MAX * 3);
-        const burstLife = new Float32Array(BURST_MAX);
-        const burstGeo = new THREE.BufferGeometry();
-        burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
-        const burstMat = new THREE.PointsMaterial({
-            color: 0x222222,
-            size: 0.05,
-            transparent: true,
-            opacity: 0,
-            blending: THREE.AdditiveBlending,
-            sizeAttenuation: true,
-        });
-        const burst = new THREE.Points(burstGeo, burstMat);
-        burst.frustumCulled = false;
-        scene.add(burst);
-
-        function spawnBurst(nx, ny) {
-            const origin = screenToWorld(nx, ny, 0);
-            for (let i = 0; i < BURST_MAX; i++) {
-                burstPos[i * 3] = origin.x;
-                burstPos[i * 3 + 1] = origin.y;
-                burstPos[i * 3 + 2] = origin.z;
-                burstVel[i * 3] = (Math.random() - 0.5) * 0.3;
-                burstVel[i * 3 + 1] = (Math.random() - 0.5) * 0.3;
-                burstVel[i * 3 + 2] = (Math.random() - 0.5) * 0.3;
-                burstLife[i] = 1;
-            }
-            burstGeo.attributes.position.needsUpdate = true;
-        }
-        function onPointerDown(e) {
-            const t = e.target;
-            if (t && (t.closest && (t.closest('a') || t.closest('button')))) return;
-            let nx, ny;
-            if (e.touches && e.touches.length) {
-                nx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
-                ny = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
-            } else {
-                nx = (e.clientX / window.innerWidth) * 2 - 1;
-                ny = -(e.clientY / window.innerHeight) * 2 + 1;
-            }
-            spawnBurst(nx, ny);
-        }
-        document.addEventListener('click', onPointerDown);
-        document.addEventListener('touchstart', onPointerDown, { passive: true });
-
-        // ---- Shooting stars ----
-        const starGeo = new THREE.BufferGeometry();
-        const starPos = new Float32Array(3);
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starMat = new THREE.PointsMaterial({
-            color: 0x333333,
-            size: 0.08,
-            transparent: true,
-            opacity: 0,
-            blending: THREE.AdditiveBlending,
-            sizeAttenuation: true,
-        });
-        const shooting = new THREE.Points(starGeo, starMat);
-        shooting.frustumCulled = false;
-        scene.add(shooting);
-        let starTimer = 0, star = null;
-        function spawnShootingStar() {
-            star = {
-                x: (Math.random() - 0.5) * 8,
-                y: (Math.random() - 0.5) * 5 + 2,
-                z: (Math.random() - 0.5) * 2,
-                vx: -(0.06 + Math.random() * 0.06),
-                vy: -(0.02 + Math.random() * 0.04),
-                life: 1,
-            };
-            starPos[0] = star.x; starPos[1] = star.y; starPos[2] = star.z;
-            starGeo.attributes.position.needsUpdate = true;
+        function readScroll() {
+            var sy = window.scrollY || window.pageYOffset || 0;
+            scrollTarget = Math.min(1, Math.max(0, sy / (window.innerHeight * 0.9)));
         }
 
-        // ---- Scroll fade ----
-        let opacity = 1;
-        const fadeTargets = [
-            [mat, 0.5], [octMat, 0.4], [dodMat, 0.35], [tetMat, 0.3],
-            [torusMat, 0.35], [cubeMat, 0.3], [innerWireMat, 0.06], [wireMat, 0.1],
-            [glowMat, 0.1], [particleMat, 0.25], [innerMat, 0.35], [ringMat, 0.12],
-            [miniMat, 0.25], [spiralMat, 0.3],
-        ];
-        window.addEventListener('scroll', function() {
-            const s = window.scrollY;
-            const h = window.innerHeight;
-            opacity = Math.max(0, 1 - s / h * 1.5);
-            for (let i = 0; i < fadeTargets.length; i++) {
-                fadeTargets[i][0].opacity = fadeTargets[i][1] * opacity;
-            }
-        });
-
-        // ---- Animation ----
         function animate() {
             requestAnimationFrame(animate);
-            const time = Date.now() * 0.001;
-            const dt = 0.016;
+            if (!renderer) return;
 
-            // Smooth mouse lerp
-            mouseX += (targetX - mouseX) * 0.05;
-            mouseY += (targetY - mouseY) * 0.05;
+            readScroll();
+            var t = (performance.now() - clockStart) * 0.001;
 
-            // Ambient rotation of the whole scene
-            world.rotation.y += 0.0004;
+            pointer.x += (pointer.tx - pointer.x) * 0.045;
+            pointer.y += (pointer.ty - pointer.y) * 0.045;
+            scrollEase += (scrollTarget - scrollEase) * 0.07;
 
-            // Central icosahedron + wireframes
-            mesh.rotation.x += 0.003;
-            mesh.rotation.y += 0.006;
-            wire.rotation.x = mesh.rotation.x;
-            wire.rotation.y = mesh.rotation.y;
-            innerWire.rotation.x = -mesh.rotation.x * 1.3;
-            innerWire.rotation.y = -mesh.rotation.y * 1.3;
-            glowSphere.rotation.x = mesh.rotation.x * 0.5;
-            glowSphere.rotation.y = mesh.rotation.y * 0.5;
+            // Idle rotation + pointer parallax
+            sculpture.rotation.y = t * 0.16 + pointer.x * 0.32;
+            sculpture.rotation.x = Math.sin(t * 0.22) * 0.12 + pointer.y * 0.22;
+            sculpture.rotation.z = scrollEase * 0.5;
 
-            // Torus rings
-            rings.forEach(function(r, i) {
-                r.rotation.z += 0.004 * (i + 1);
-                r.rotation.x += 0.001 * (i + 1);
-            });
+            // Camera drift + scroll dive
+            camera.position.x = pointer.x * 0.42;
+            camera.position.y = -pointer.y * 0.3;
+            camera.position.z = 6.4 - scrollEase * 3.6;
+            camera.lookAt(0, 0, 0);
 
-            // Octahedron orbit + spin
-            const orbitAngle = time * 0.3;
-            octMesh.position.x = 2.8 * Math.cos(orbitAngle);
-            octMesh.position.z = 2.8 * Math.sin(orbitAngle);
-            octMesh.position.y = 0.5 * Math.sin(orbitAngle * 0.7);
-            octMesh.rotation.x += 0.015;
-            octMesh.rotation.y += 0.025;
+            // Sculpture reacts to scroll
+            sculpture.position.x = baseX;
+            sculpture.position.y = baseY + scrollEase * 1.5;
+            sculpture.scale.setScalar(baseScale * (1 + scrollEase * 0.75));
 
-            // Dodecahedron orbit (tilted plane)
-            const dodAngle = time * 0.22 + 1.2;
-            dodMesh.position.x = 2.6 * Math.cos(dodAngle) * 0.8;
-            dodMesh.position.y = 0.9 * Math.sin(dodAngle * 0.8);
-            dodMesh.position.z = 2.6 * Math.sin(dodAngle) * 0.8;
-            dodMesh.rotation.x += 0.01;
-            dodMesh.rotation.y += 0.02;
+            // Lights breathe
+            keyLight.position.x = 4.5 + Math.sin(t * 0.4) * 0.8;
+            keyLight.position.y = 3.2 + Math.cos(t * 0.33) * 0.6;
+            rimLight.position.x = -5 + Math.cos(t * 0.28) * 1.0;
 
-            // Tetrahedron counter-orbit
-            const tetAngle = -time * 0.26 + 0.4;
-            tetMesh.position.x = 2.4 * Math.cos(tetAngle) * 0.6;
-            tetMesh.position.y = -0.7 + 0.5 * Math.sin(tetAngle);
-            tetMesh.position.z = 2.4 * Math.sin(tetAngle) * 0.6;
-            tetMesh.rotation.x += 0.02;
-            tetMesh.rotation.y += 0.015;
-
-            // Torus knot + cube spin
-            torusMesh.rotation.x += 0.008;
-            torusMesh.rotation.y += 0.015;
-            torusMesh.rotation.z += 0.005;
-            cubeMesh.rotation.x += 0.01;
-            cubeMesh.rotation.y += 0.02;
-            cubeMesh.rotation.z += 0.007;
-
-            // Mini-shape cloud bob + spin
-            minis.forEach(function(m) {
-                m.rotation.x += 0.005;
-                m.rotation.y += 0.008;
-                m.position.y = m.userData.baseY + Math.sin(time * m.userData.speed + m.userData.phase) * 0.15;
-            });
-
-            // Golden spiral
-            spiral.forEach(function(s, i) {
-                const t = time * 0.3 + i * 0.7;
-                const r = 1.3 + i * 0.22;
-                s.position.set(r * Math.cos(t), r * 0.5 * Math.sin(t * 1.3), r * 0.7 * Math.sin(t));
-            });
-
-            // Particles
-            particles.rotation.x += 0.0005;
-            particles.rotation.y += 0.001;
-            innerRing.rotation.x += 0.002;
-            innerRing.rotation.y += 0.004;
-
-            // Cursor trail decay
-            let trailAlive = false;
-            for (let i = 0; i < TRAIL_MAX; i++) {
-                if (trailLife[i] > 0) {
-                    trailLife[i] *= 0.94;
-                    if (trailLife[i] < 0.02) trailLife[i] = 0;
-                    else trailAlive = true;
-                }
-            }
-            trailMat.opacity = trailAlive ? 0.6 * opacity : 0;
-
-            // Burst update + decay
-            let burstPeak = 0;
-            for (let i = 0; i < BURST_MAX; i++) {
-                if (burstLife[i] > 0) {
-                    burstPos[i * 3] += burstVel[i * 3];
-                    burstPos[i * 3 + 1] += burstVel[i * 3 + 1];
-                    burstPos[i * 3 + 2] += burstVel[i * 3 + 2];
-                    burstVel[i * 3] *= 0.96;
-                    burstVel[i * 3 + 1] *= 0.96;
-                    burstVel[i * 3 + 2] *= 0.96;
-                    burstLife[i] *= 0.96;
-                    if (burstLife[i] > burstPeak) burstPeak = burstLife[i];
-                }
-            }
-            if (burstPeak > 0) {
-                burstGeo.attributes.position.needsUpdate = true;
-                burstMat.opacity = burstPeak * opacity;
-            } else {
-                burstMat.opacity = 0;
+            if (particles) {
+                particles.rotation.y = t * 0.012;
+                particles.rotation.x = t * 0.005;
             }
 
-            // Shooting star
-            if (star) {
-                star.x += star.vx;
-                star.y += star.vy;
-                star.life -= 0.01;
-                starMat.opacity = Math.max(0, star.life * opacity);
-                starPos[0] = star.x; starPos[1] = star.y; starPos[2] = star.z;
-                starGeo.attributes.position.needsUpdate = true;
-                if (star.life <= 0 || star.x < -6) star = null;
-            } else {
-                starTimer += dt;
-                if (starTimer > 4 + Math.random() * 4) {
-                    starTimer = 0;
-                    spawnShootingStar();
-                }
-            }
-
-            // Mouse parallax
-            mesh.rotation.x += mouseY * 0.008;
-            mesh.rotation.y += mouseX * 0.008;
-            wire.rotation.x = mesh.rotation.x;
-            wire.rotation.y = mesh.rotation.y;
-            octMesh.rotation.x += mouseY * 0.005;
-            octMesh.rotation.y += mouseX * 0.005;
-
-            // Mouse proximity — center shape gently grows near cursor
-            const prox = Math.max(0, 1 - Math.sqrt(targetX * targetX + targetY * targetY));
-            mesh.scale.setScalar(1 + prox * 0.06);
-            wire.scale.setScalar(1.15 * (1 + prox * 0.06));
-
-            // Pulse glow
-            const pulse = 0.15 + 0.08 * Math.sin(time * 0.8);
-            mat.emissiveIntensity = pulse;
+            // Fade hero copy as you scroll out
+            var copy = document.querySelector('.hero-lusion-inner');
+            var foot = document.querySelector('.hero-lusion-foot');
+            var fade = Math.max(0, 1 - scrollEase * 1.7);
+            if (copy) { copy.style.opacity = fade; copy.style.transform = 'translateY(' + (-scrollEase * 40) + 'px)'; }
+            if (foot) { foot.style.opacity = fade; }
 
             renderer.render(scene, camera);
         }
-        animate();
 
-        window.addEventListener('resize', function() {
+        window.addEventListener('resize', function () {
+            if (!renderer) return;
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            layoutScene();
         });
+
+        initScene();
+        if (!reduceMotion) animate();
+        else if (renderer) renderer.render(scene, camera);
+
+        /* ------------------------------------------------------------
+           3. CUSTOM CURSOR
+        ------------------------------------------------------------ */
+        var ring = document.getElementById('cursorRing');
+        var dot = document.getElementById('cursorDot');
+        var cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+        var rx = cx, ry = cy;
+
+        document.addEventListener('mousemove', function (e) {
+            cx = e.clientX; cy = e.clientY;
+            document.body.classList.add('cursor-ready');
+            if (dot) dot.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+        }, { passive: true });
+
+        (function follow() {
+            rx += (cx - rx) * 0.16;
+            ry += (cy - ry) * 0.16;
+            if (ring) ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
+            requestAnimationFrame(follow);
+        })();
+
+        document.querySelectorAll('a, button, [data-magnetic]').forEach(function (el) {
+            el.addEventListener('mouseenter', function () { document.body.classList.add('cursor-hover'); });
+            el.addEventListener('mouseleave', function () { document.body.classList.remove('cursor-hover'); });
+        });
+
+        /* ------------------------------------------------------------
+           4. PRELOADER + INTRO
+        ------------------------------------------------------------ */
+        var preloader = document.getElementById('preloader');
+        var fill = document.getElementById('preloadFill');
+        var pct = document.getElementById('preloadPct');
+        var introPlayed = false;
+
+        function playIntro() {
+            if (introPlayed) return;
+            introPlayed = true;
+
+            gsap.fromTo('.hero-eyebrow', { y: 18, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' });
+
+            gsap.fromTo('.hero-lusion-title .line > *',
+                { yPercent: 115 },
+                { yPercent: 0, duration: 1.1, stagger: 0.12, ease: 'power4.out', delay: 0.1 });
+
+            gsap.fromTo('#heroSub', { y: 24, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.5 });
+
+            gsap.fromTo('#heroCta', { y: 20, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.68 });
+
+            gsap.fromTo('.hero-lusion-foot', { opacity: 0 },
+                { opacity: 1, duration: 1, delay: 1 });
+        }
+
+        function hidePreloader() {
+            if (!preloader) return;
+            gsap.to(preloader, {
+                opacity: 0, duration: 0.7, ease: 'power2.inOut',
+                onComplete: function () {
+                    preloader.style.display = 'none';
+                    playIntro();
+                }
+            });
+        }
+
+        if (preloader) {
+            var p = { v: 0 };
+            gsap.to(p, {
+                v: 100, duration: 1.35, ease: 'power2.inOut',
+                onUpdate: function () {
+                    var val = Math.round(p.v);
+                    if (fill) fill.style.width = val + '%';
+                    if (pct) pct.textContent = ('0' + val).slice(-2);
+                },
+                onComplete: hidePreloader
+            });
+        } else {
+            playIntro();
+        }
+
+        /* ------------------------------------------------------------
+           5. SCROLL REVEALS
+        ------------------------------------------------------------ */
+        gsap.utils.toArray('.reveal-up').forEach(function (el) {
+            gsap.fromTo(el, { y: 40, opacity: 0 }, {
+                y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+                scrollTrigger: { trigger: el, start: 'top 86%', toggleActions: 'play none none reverse' }
+            });
+        });
+
+        var visionTitle = document.getElementById('visionTitle');
+        if (visionTitle) {
+            gsap.fromTo(visionTitle.querySelectorAll('.line > span'), { yPercent: 105 },
+                {
+                    yPercent: 0, duration: 1, stagger: 0.1, ease: 'power4.out',
+                    scrollTrigger: { trigger: '#vision', start: 'top 70%', toggleActions: 'play none none reverse' }
+                });
+        }
+
+        /* ------------------------------------------------------------
+           6. MARQUEE
+        ------------------------------------------------------------ */
+        var track = document.getElementById('marqueeTrack');
+        if (track) {
+            var width = track.scrollWidth / 2;
+            gsap.to(track, { x: -width, duration: 28, ease: 'none', repeat: -1 });
+        }
+
+        /* ------------------------------------------------------------
+           7. MAGNETIC BUTTONS
+        ------------------------------------------------------------ */
+        if (!reduceMotion) {
+            document.querySelectorAll('[data-magnetic]').forEach(function (el) {
+                el.addEventListener('mousemove', function (e) {
+                    var r = el.getBoundingClientRect();
+                    var mx = e.clientX - r.left - r.width / 2;
+                    var my = e.clientY - r.top - r.height / 2;
+                    gsap.to(el, { x: mx * 0.18, y: my * 0.28, duration: 0.5, ease: 'power3.out' });
+                });
+                el.addEventListener('mouseleave', function () {
+                    gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+                });
+            });
+        }
+
+        /* ------------------------------------------------------------
+           8. NAV STATE
+        ------------------------------------------------------------ */
+        var nav = document.getElementById('navLusion');
+        window.addEventListener('scroll', function () {
+            if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 40);
+        }, { passive: true });
+
     })();
-
-    // ============================================
-    // 3. CUSTOM CURSOR
-    // ============================================
-    const cursor = document.getElementById('customCursor');
-    let cursorX = -100, cursorY = -100;
-    document.addEventListener('mousemove', function(e) {
-        cursorX = e.clientX;
-        cursorY = e.clientY;
-        cursor.style.left = cursorX + 'px';
-        cursor.style.top = cursorY + 'px';
-    });
-    document.querySelectorAll('a, button, [data-tilt-card], .feature-card-trionn').forEach(function(el) {
-        el.addEventListener('mouseenter', function() { cursor.classList.add('hovering'); });
-        el.addEventListener('mouseleave', function() { cursor.classList.remove('hovering'); });
-    });
-    document.addEventListener('mouseleave', function() { cursor.style.opacity = '0'; });
-    document.addEventListener('mouseenter', function() { cursor.style.opacity = '1'; });
-
-    // ============================================
-    // 4. GSAP — HERO TEXT PER-CHAR ANIMATION
-    // ============================================
-    // Split hero heading into chars
-    const titleEl = document.getElementById('heroTitle');
-    const lines = titleEl.querySelectorAll('.line');
-    lines.forEach(function(line) {
-        const text = line.textContent.trim();
-        line.textContent = '';
-        text.split('').forEach(function(char) {
-            const span = document.createElement('span');
-            span.className = 'char';
-            span.textContent = char === ' ' ? ' ' : char;
-            line.appendChild(span);
-        });
-    });
-
-    // Stagger chars in
-    const allChars = titleEl.querySelectorAll('.char');
-    gsap.fromTo(allChars,
-        { y: 120, opacity: 0, rotateX: -30 },
-        {
-            y: 0, opacity: 1, rotateX: 0,
-            duration: 0.8,
-            stagger: 0.02,
-            ease: 'power3.out',
-            delay: 0.3,
-        }
-    );
-
-    // Hero label fade-up
-    gsap.fromTo('#heroLabel', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.8 });
-
-    // Hero subtitle fade-up
-    gsap.fromTo('#heroSubtitle', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 1.0 });
-
-    // Hero CTA buttons
-    gsap.fromTo('#heroCta', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 1.2 });
-
-    // ============================================
-    // 5. GSAP — MARQUEE
-    // ============================================
-    const marqueeTrack = document.getElementById('marqueeTrack');
-    const marqueeWidth = marqueeTrack.scrollWidth / 2;
-    gsap.to(marqueeTrack, {
-        x: -marqueeWidth,
-        duration: 25,
-        ease: 'none',
-        repeat: -1,
-    });
-
-    // ============================================
-    // 6. GSAP — SCROLLTRIGGER REVEALS
-    // ============================================
-    // Vision section — split text per-char
-    const visionTitle = document.getElementById('visionTitle');
-    const visionLines = visionTitle.querySelectorAll('.line');
-    visionLines.forEach(function(line) {
-        const text = line.textContent.trim();
-        line.textContent = '';
-        text.split('').forEach(function(char) {
-            const span = document.createElement('span');
-            span.className = 'char';
-            span.textContent = char === ' ' ? ' ' : char;
-            line.appendChild(span);
-        });
-    });
-    const visionChars = visionTitle.querySelectorAll('.char');
-    gsap.fromTo(visionChars,
-        { y: 80, opacity: 0 },
-        {
-            y: 0, opacity: 1,
-            duration: 0.6,
-            stagger: 0.015,
-            ease: 'power2.out',
-            scrollTrigger: {
-                trigger: '#visionSection',
-                start: 'top 75%',
-                toggleActions: 'play none none reverse',
-            }
-        }
-    );
-
-    // Vision text reveal
-    gsap.fromTo('#visionText', { y: 30, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '#visionText', start: 'top 85%', toggleActions: 'play none none reverse' }
-    });
-
-    // Features header
-    gsap.fromTo('#featuresHeader', { y: 40, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '#featuresHeader', start: 'top 80%', toggleActions: 'play none none reverse' }
-    });
-
-    // Feature cards stagger
-    gsap.fromTo('.feature-card-trionn', { y: 60, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: 'power2.out',
-        scrollTrigger: { trigger: '.feature-card-trionn', start: 'top 85%', toggleActions: 'play none none reverse' }
-    });
-
-    // Steps header
-    gsap.fromTo('#stepsHeader', { y: 40, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '#stepsHeader', start: 'top 80%', toggleActions: 'play none none reverse' }
-    });
-
-    // Step cards stagger
-    gsap.fromTo('.step-trionn', { y: 60, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: 'power2.out',
-        scrollTrigger: { trigger: '.step-trionn', start: 'top 85%', toggleActions: 'play none none reverse' }
-    });
-
-    // Testimonials
-    gsap.fromTo('#testimonialsHeader', { y: 40, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '#testimonialsHeader', start: 'top 80%', toggleActions: 'play none none reverse' }
-    });
-    gsap.fromTo('.testimonial-trionn', { y: 60, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: 'power2.out',
-        scrollTrigger: { trigger: '.testimonial-trionn', start: 'top 85%', toggleActions: 'play none none reverse' }
-    });
-
-    // ============================================
-    // 7. CARD TILT EFFECT (mouse-follow gradient)
-    // ============================================
-    document.querySelectorAll('[data-tilt-card]').forEach(function(card) {
-        card.addEventListener('mousemove', function(e) {
-            const rect = card.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width) * 100;
-            const y = ((e.clientY - rect.top) / rect.height) * 100;
-            card.style.setProperty('--mouse-x', x + '%');
-            card.style.setProperty('--mouse-y', y + '%');
-        });
-    });
     </script>
 </body>
 </html>

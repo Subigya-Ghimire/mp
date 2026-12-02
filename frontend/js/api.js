@@ -143,7 +143,7 @@ const API = (() => {
       request('POST', '/learning/roadmap/generate/', data),
 
     updateRoadmapItem: (id, data) =>
-      request('PUT', `/learning/roadmap/item/${id}/`, data),
+      request('PATCH', `/learning/roadmap/item/${id}/`, data),
 
     // Mentor
     getSessions: () =>
@@ -163,6 +163,21 @@ const API = (() => {
 
     getEvaluations: () =>
       request('GET', '/mentor/evaluations/'),
+
+    analyzeReference: (formData) =>
+      request('POST', '/mentor/analyze-reference/', formData, true),
+
+    generateDrawingTutorial: (formData) =>
+      request('POST', '/tutorials/generate/', formData, true),
+
+    getSavedTutorials: () =>
+      request('GET', '/tutorials/'),
+
+    getSavedTutorial: (id) =>
+      request('GET', `/tutorials/${id}/`),
+
+    updateSavedTutorial: (id, data) =>
+      request('PATCH', `/tutorials/${id}/`, data),
 
     // Progress
     getStats: () =>
